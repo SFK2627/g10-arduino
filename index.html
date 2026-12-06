@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#b20f1b">
   <title>MCSian ICT 10 Portal</title>
-  <link rel="stylesheet" href="styles.css?v=39-grade-visibility">
+  <link rel="stylesheet" href="styles.css?v=40-compact-student">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -22,13 +22,13 @@
   <script defer src="https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore-compat.js"></script>
 
   <script defer src="firebase-config.js"></script>
-  <script defer src="demo-data.js?v=39-grade-visibility"></script>
-  <script defer src="data-service.js?v=39-grade-visibility"></script>
-  <script defer src="grade-trend.js?v=39-grade-visibility"></script>
-  <script defer src="grade-visibility.js?v=39-grade-visibility"></script>
-  <script defer src="music-playlist.js?v=39-grade-visibility"></script>
-  <script defer src="app.js?v=39-grade-visibility"></script>
-  <script defer src="pwa.js?v=39-grade-visibility"></script>
+  <script defer src="demo-data.js?v=40-compact-student"></script>
+  <script defer src="data-service.js?v=40-compact-student"></script>
+  <script defer src="grade-trend.js?v=40-compact-student"></script>
+  <script defer src="grade-visibility.js?v=40-compact-student"></script>
+  <script defer src="music-playlist.js?v=40-compact-student"></script>
+  <script defer src="app.js?v=40-compact-student"></script>
+  <script defer src="pwa.js?v=40-compact-student"></script>
 </head>
 <body>
   <noscript>
@@ -111,16 +111,16 @@
       </div>
 
       <nav class="side-nav" aria-label="Main navigation">
-        <button class="nav-btn active" data-page="dashboard"><span>01</span> Dashboard</button>
+        <button class="nav-btn active" data-page="dashboard"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Dashboard</button>
         <button class="nav-btn" data-page="announcements">
-          <span>02</span>
+          <svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z"/><path d="M8 8h8m-8 4h6"/></svg>
           <span class="nav-label">Announcements</span>
           <span id="announcementUnreadBadgeSide" class="announcement-unread-badge hidden">0</span>
         </button>
-        <button class="nav-btn" data-page="lessons"><span>03</span> Lessons</button>
-        <button class="nav-btn" data-page="activities"><span>04</span> Activities</button>
-        <button class="nav-btn" data-page="compliance"><span>05</span> Compliance</button>
-        <button class="nav-btn" data-page="tinkercad"><span>06</span> Tinkercad Access</button>
+        <button class="nav-btn" data-page="lessons"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15"/></svg> Lessons</button>
+        <button class="nav-btn" data-page="activities"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4"/></svg> Activities</button>
+        <button class="nav-btn" data-page="compliance"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4m0 16h17M8 16v-4m5 4V7m5 9V3"/></svg> Compliance</button>
+        <button class="nav-btn" data-page="tinkercad"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg> Tinkercad Access</button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -157,7 +157,8 @@
 
       <section id="page-dashboard" class="page active-page">
         <div class="hero-card">
-          <div>
+          <div class="v40-profile-icon" aria-hidden="true"><img src="icons/icon-192.png" alt=""></div>
+          <div class="v40-profile-copy">
             <p class="eyebrow light">Hello,</p>
             <h3 id="heroStudentName">Student</h3>
             <p id="heroSection">Grade 10</p>
@@ -168,7 +169,7 @@
           </div>
         </div>
 
-        <article class="student-running-grade dashboard-grade" aria-label="Your academic standing">
+        <div class="v40-dashboard-summary"><article class="student-running-grade dashboard-grade" aria-label="Your academic standing">
           <div class="student-running-grade-copy">
             <span class="grade-card-kicker" id="dashboardGradeLabel">ACADEMIC STANDING</span>
             <span class="grade-card-value-line">
@@ -181,11 +182,12 @@
           <div class="grade-card-term" id="dashboardGradeTerm">TERM 1</div>
         </article>
 
+        <button class="v40-requirements goto-page" data-page="compliance" type="button"><span class="card-kicker">REQUIREMENTS</span><strong id="dashboardTaskProgress">—</strong><span id="dashboardMissingText">Loading status…</span><span class="v40-subtle">View status →</span></button></div>
         <div class="dashboard-grid">
-          <article class="info-card">
+          <article class="info-card v40-redundant-term">
             <div class="card-kicker">CURRENT TERM</div>
             <div class="big-value" id="currentTermText">Term 1</div>
-            <p>Your lesson/activity pages load data only when you open them.</p>
+            <p>Selected grading period.</p>
           </article>
 
           <article class="info-card accent-card">
@@ -228,27 +230,27 @@
 
         <div class="quick-grid">
           <button class="quick-card goto-page" data-page="announcements">
-            <span class="quick-no">01</span>
+            <svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z"/><path d="M8 8h8m-8 4h6"/></svg>
             <strong>Announcements</strong>
             <small>View class posts</small>
           </button>
           <button class="quick-card goto-page" data-page="lessons">
-            <span class="quick-no">02</span>
+            <svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15"/></svg>
             <strong>Lessons</strong>
             <small>View learning materials</small>
           </button>
           <button class="quick-card goto-page" data-page="activities">
-            <span class="quick-no">03</span>
+            <svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4"/></svg>
             <strong>Activities</strong>
             <small>View assigned tasks</small>
           </button>
           <button class="quick-card goto-page" data-page="compliance">
-            <span class="quick-no">04</span>
+            <svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4m0 16h17M8 16v-4m5 4V7m5 9V3"/></svg>
             <strong>Compliance</strong>
             <small>Check your status</small>
           </button>
           <button class="quick-card goto-page" data-page="tinkercad">
-            <span class="quick-no">05</span>
+            <svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>
             <strong>Tinkercad Access</strong>
             <small>Get your personal class login codes</small>
           </button>
@@ -257,21 +259,21 @@
 
       <section id="page-announcements" class="page">
         <div class="section-toolbar section-toolbar-clean">
-          <button class="refresh-btn" data-refresh="announcements">Refresh</button>
+          <div class="v40-switch" role="group" aria-label="Post layout"><button type="button" data-feed-mode="feed" aria-pressed="true">Feed</button><button type="button" data-feed-mode="compact" aria-pressed="false">Compact</button><button type="button" data-feed-mode="cards" aria-pressed="false">Cards</button></div><button class="refresh-btn" data-refresh="announcements" title="Refresh posts">↻ <span>Refresh</span></button>
         </div>
         <div id="announcementsList" class="announcement-feed"></div>
       </section>
 
       <section id="page-lessons" class="page">
         <div class="section-toolbar section-toolbar-clean">
-          <button class="refresh-btn" data-refresh="lessons">Refresh</button>
+          <input type="search" id="lessonsSearch" class="v40-search" placeholder="Search lessons…" aria-label="Search lessons"><div class="v40-switch" role="group" aria-label="Lesson layout"><button type="button" data-lesson-mode="list" aria-pressed="true">List</button><button type="button" data-lesson-mode="grid" aria-pressed="false">Grid</button></div><button class="refresh-btn" data-refresh="lessons" title="Refresh lessons">↻ <span>Refresh</span></button>
         </div>
         <div id="lessonsList" class="content-grid"></div>
       </section>
 
       <section id="page-activities" class="page">
         <div class="section-toolbar section-toolbar-clean">
-          <button class="refresh-btn" data-refresh="activities">Refresh</button>
+          <input type="search" id="activitiesSearch" class="v40-search" placeholder="Search activities…" aria-label="Search activities"><button class="refresh-btn" data-refresh="activities" title="Refresh activities">↻ <span>Refresh</span></button>
         </div>
         <div id="activitiesList" class="content-grid"></div>
       </section>
@@ -280,8 +282,8 @@
         <div class="tc-student-heading">
           <div>
             <p class="section-kicker">YOUR PERSONAL CLASS SEAT</p>
-            <h3>My Tinkercad Access</h3>
-            <p>Your Tinkercad classroom and Student Login are ready here. Your Student Login is your existing Student ID, including hyphens.</p>
+            <h3>Classroom access</h3>
+            <p>Use your assigned class and Student ID.</p>
           </div>
           <button id="tcStudentRefreshBtn" class="refresh-btn" type="button">Refresh</button>
         </div>
@@ -291,8 +293,8 @@
         <section class="pm-student-projects" aria-labelledby="pmStudentHeading">
           <div class="pm-student-projects-head"><div>
             <p class="section-kicker">TEACHER REVIEW • TERM STATUS</p>
-            <h3 id="pmStudentHeading">My Project Review Status</h3>
-            <p>See your teacher's review of your Arduino activities. Your actual circuits remain in Tinkercad.</p>
+            <h3 id="pmStudentHeading">Project reviews</h3>
+            <p>Teacher feedback · selected term</p>
           </div><button id="pmStudentRefresh" class="refresh-btn" type="button">Refresh Reviews</button></div>
           <div id="pmStudentList" class="pm-student-review-list" aria-live="polite">Open this page to load your review statuses.</div>
         </section>
@@ -370,25 +372,26 @@
           </div>
         </div>
 
-        <div id="complianceList" class="compliance-list"></div>
+        <div class="v40-switch v40-status-filter" role="group" aria-label="Filter task status"><button type="button" data-status-filter="all" aria-pressed="true">All tasks</button><button type="button" data-status-filter="missing" aria-pressed="false">Missing</button><button type="button" data-status-filter="completed" aria-pressed="false">Completed</button></div><div id="complianceList" class="compliance-list"></div><p id="v40StatusEmpty" class="v40-subtle hidden" role="status">No tasks match this filter.</p>
       </section>
     </main>
 
     <nav class="mobile-nav" aria-label="Mobile navigation">
-      <button class="mobile-nav-btn active" data-page="dashboard">Home</button>
+      <button class="mobile-nav-btn active" data-page="dashboard"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</button>
       <button class="mobile-nav-btn mobile-announcement-nav" data-page="announcements">
-        Posts
+        <svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z"/><path d="M8 8h8m-8 4h6"/></svg>Posts
         <span id="announcementUnreadBadgeMobile" class="announcement-unread-badge mobile-badge hidden">0</span>
       </button>
-      <button class="mobile-nav-btn" data-page="lessons">Lessons</button>
-      <button class="mobile-nav-btn" data-page="activities">Tasks</button>
-      <button class="mobile-nav-btn" data-page="compliance">Status</button>
-      <button class="mobile-nav-btn" data-page="tinkercad">Tinkercad</button>
+      <button class="mobile-nav-btn" data-page="lessons"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15"/></svg>Lessons</button>
+      <button class="mobile-nav-btn" data-page="activities"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4"/></svg>Tasks</button>
+      <button class="mobile-nav-btn" data-page="compliance"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4m0 16h17M8 16v-4m5 4V7m5 9V3"/></svg>Status</button>
+      <button class="mobile-nav-btn" data-page="tinkercad"><svg class="v40-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>Tinkercad</button>
     </nav>
   </div>
 
 
 
+  <dialog id="v40DetailDialog" class="v40-detail-dialog" aria-labelledby="v40DetailTitle"><header><div><small id="v40DetailMeta"></small><h2 id="v40DetailTitle"></h2></div><button type="button" id="v40DetailClose" aria-label="Close details">×</button></header><div id="v40DetailBody" class="v40-detail-body"></div></dialog>
   <div id="studentLoginReminderModal" class="modal login-reminder-modal hidden" role="dialog" aria-modal="true" aria-labelledby="studentLoginReminderTitle">
     <div class="modal-backdrop login-reminder-backdrop"></div>
 

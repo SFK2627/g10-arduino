@@ -14,6 +14,57 @@
   const announcementReadState = new Map();
   let currentAnnouncementRows = [];
 
+  const materialRows = { lessons: [], activities: [] };
+  let statusFilter = "all";
+  function preference(key, allowed, fallback) {
+    try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; } catch (_) { return fallback; }
+  }
+  function setPreference(key, value) { try { localStorage.setItem(key, value); } catch (_) {} }
+  function setViewMode(type, mode) {
+    const feed = type === "feed";
+    const target = feed ? $("#announcementsList") : $("#lessonsList");
+    target.dataset.layout = mode;
+    $$(`[data-${feed ? "feed" : "lesson"}-mode]`).forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset[feed ? "feedMode" : "lessonMode"] === mode)));
+    setPreference(`g10-v40-${type}`, mode);
+  }
+  function applyStatusFilter() {
+    const rows = $$("#complianceList .compliance-row");
+    let shown = 0;
+    rows.forEach(row => { const match = statusFilter === "all" || row.dataset.status === statusFilter; row.hidden = !match; if (match) shown++; });
+    $("#v40StatusEmpty").classList.toggle("hidden", !rows.length || shown > 0);
+    $$('[data-status-filter]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.statusFilter === statusFilter)));
+  }
+  function closeMaterialDetail() {
+    const dialog = $("#v40DetailDialog");
+    if (dialog.open) dialog.close();
+  }
+  function openMaterialDetail(kind, index) {
+    const item = materialRows[kind]?.[index];
+    if (!item) return;
+    const lesson = kind === "lessons";
+    $("#v40DetailMeta").textContent = lesson ? `LESSON · TERM ${item.term || currentTerm}` : `ACTIVITY · ${item.dueDate ? "DUE " + formatDate(item.dueDate) : "TERM " + currentTerm}`;
+    $("#v40DetailTitle").textContent = item.title || (lesson ? "Lesson" : "Activity");
+    $("#v40DetailBody").innerHTML = `<p class="v40-full-description">${escapeHtml(item.description || "No additional description.")}</p>` + (lesson ? `<div class="v40-detail-attachment"><small>${escapeHtml(item.fileName || "Learning material")}</small><button class="primary-small view-file" data-kind="lesson" data-title="${escapeAttr(item.title || "Lesson")}" data-file-id="${escapeAttr(item.fileId || "")}" data-file-type="${escapeAttr(item.fileType || "")}">Open lesson file ↗</button></div>` : activityAttachmentsHtml(item));
+    $("#v40DetailDialog").showModal();
+    $("#v40DetailBody").scrollTop = 0;
+    bindFileButtons();
+  }
+  function renderMaterials(kind) {
+    const lesson = kind === "lessons";
+    const target = $(`#${kind}List`);
+    const query = $(`#${kind}Search`).value.trim().toLowerCase();
+    const rows = materialRows[kind];
+    const visible = rows.map((item,index)=>({item,index})).filter(({item}) => `${item.title || ""} ${item.description || ""} ${item.fileName || ""}`.toLowerCase().includes(query));
+    target.innerHTML = visible.length ? visible.map(({item,index})=>`<button type="button" class="v40-material-row" data-material-kind="${kind}" data-material-index="${index}"><span class="v40-material-icon" aria-hidden="true">${lesson ? "▤" : "☑"}</span><span class="v40-material-copy"><small>${lesson ? "LESSON" : "TASK"} ${escapeHtml(String(item.order || index+1))} · ${escapeHtml(lesson ? formatFileType(item.fileType) : item.dueDate ? "Due " + formatDate(item.dueDate) : "Term " + currentTerm)}</small><strong>${escapeHtml(item.title || "Untitled")}</strong><span class="v40-material-preview">${escapeHtml(item.description || "Open for details")}</span></span><span class="v40-material-end">${lesson ? "Open" : normalizeActivityAttachments(item).length + " file(s)"} ›</span></button>`).join("") : emptyState(query ? "No matching results" : `No published ${kind} yet`, query ? "Try a different search." : "Published materials will appear here.");
+  }
+  function updateDashboardRequirements(record, error = false) {
+    const tasks = Array.isArray(record?.tasks) ? record.tasks : [];
+    $("#dashboardTaskProgress").textContent = error || !tasks.length ? "—" : `${tasks.filter(t => !isMissingTask(t)).length}/${tasks.length}`;
+    const missing = tasks.filter(isMissingTask).length;
+    $("#dashboardMissingText").textContent = error ? "Unable to load" : !tasks.length ? "No published tasks" : missing ? `${missing} missing` : "All tasks complete";
+    $("#dashboardMissingText").classList.toggle("has-missing", !error && missing > 0);
+  }
+
   let loginReminderRequested = false;
   let tinkercadLoadSerial = 0;
   let projectReviewLoadSerial = 0;
@@ -67,6 +118,18 @@
   }
 
   function bindEvents() {
+    setViewMode("feed", preference("g10-v40-feed", ["feed","compact","cards"], "feed"));
+    setViewMode("lesson", preference("g10-v40-lesson", ["list","grid"], "list"));
+    $$('[data-feed-mode]').forEach(b => b.addEventListener("click", () => setViewMode("feed", b.dataset.feedMode)));
+    $$('[data-lesson-mode]').forEach(b => b.addEventListener("click", () => setViewMode("lesson", b.dataset.lessonMode)));
+    ["lessons","activities"].forEach(kind => {
+      $(`#${kind}Search`).addEventListener("input", () => { if (loaded[kind]) renderMaterials(kind); });
+      $(`#${kind}List`).addEventListener("click", e => { const b = e.target.closest("[data-material-index]"); if (b) openMaterialDetail(kind, Number(b.dataset.materialIndex)); });
+    });
+    $("#v40DetailClose").addEventListener("click", closeMaterialDetail);
+    $("#v40DetailDialog").addEventListener("close", () => { $("#v40DetailBody").innerHTML = ""; });
+    $$('[data-status-filter]').forEach(b => b.addEventListener("click", () => { statusFilter = b.dataset.statusFilter; applyStatusFilter(); }));
+    $("#announcementsList").addEventListener("click", e => { const b = e.target.closest(".v40-post-more"); if (!b) return; const post = b.closest(".announcement-post"); const expanded = post.classList.toggle("v40-expanded"); b.textContent = expanded ? "See less" : "See more"; b.setAttribute("aria-expanded", String(expanded)); });
     $("#loginForm").addEventListener("submit", handleLogin);
     $("#demoBtn").addEventListener("click", () => loginDemo());
     $("#togglePassword").addEventListener("click", togglePassword);
@@ -891,25 +954,25 @@
     return `
       <article class="announcement-post ${post.pinned === true ? "pinned" : ""}">
         <div class="announcement-post-head">
-          <div>
+          <img class="v40-post-avatar" src="icons/icon-192.png" alt="">
+          <div class="v40-post-author"><strong>${escapeHtml(post.createdByName || "ICT Teacher")}</strong><small>${escapeHtml(publishDate ? formatDateTime(publishDate) : "Published")}</small>
+          
             <div class="announcement-post-badges">
-              <div class="card-kicker">ANNOUNCEMENT</div>
+
               ${pinnedBadge}
               ${newBadge}
             </div>
-            <h3>${escapeHtml(post.title || "Announcement")}</h3>
           </div>
-          <span class="announcement-date">
-            ${escapeHtml(publishDate ? formatDateTime(publishDate) : "Published")}
-          </span>
         </div>
+        <h3>${escapeHtml(post.title || "Announcement")}</h3>
 
         <p class="announcement-post-message">${escapeHtml(post.message || "")}</p>
+        ${post.message ? `<button class="v40-post-more" type="button" aria-expanded="false">See more</button>` : ""}
 
         ${attachment ? `<div class="announcement-attachment-row">${attachment}</div>` : ""}
 
         <div class="announcement-post-footer">
-          <small>${escapeHtml(post.createdByName || "ICT Teacher")}</small>
+          
           <button
             class="announcement-heart-btn ${hearted ? "hearted" : ""}"
             type="button"
@@ -1085,17 +1148,17 @@
       target.innerHTML = `
         <article class="tc-student-card">
           <div class="tc-student-card-head">
-            <div><span class="card-kicker">YOUR TINKERCAD CLASS SEAT</span><h3>${escapeHtml(profile.fullName || "Student")}</h3></div>
+            <div><span class="card-kicker">YOUR TINKERCAD CLASS SEAT</span><h3>Class details</h3></div>
             <span class="tc-status-ready">Class details available</span>
           </div>
           <div class="tc-credential-grid">
-            <div class="tc-credential"><small>CLASS CODE</small><strong id="tcStudentClassValue">${escapeHtml(classroom.classCode)}</strong><button class="mini-btn" type="button" data-tc-copy="class">Copy Class Code</button></div>
-            <div class="tc-credential"><small>YOUR STUDENT LOGIN / NICKNAME</small><strong id="tcStudentLoginValue">${escapeHtml(loginCode)}</strong><button class="mini-btn" type="button" data-tc-copy="login">Copy Student Login</button><span class="tc-student-id-note">Automatically taken from your Student ID (hyphens preserved).</span></div>
+            <div class="tc-credential"><small>CLASS CODE</small><strong id="tcStudentClassValue">${escapeHtml(classroom.classCode)}</strong><button class="mini-btn" type="button" data-tc-copy="class">Copy</button></div>
+            <div class="tc-credential"><small>YOUR STUDENT LOGIN / NICKNAME</small><strong id="tcStudentLoginValue">${escapeHtml(loginCode)}</strong><button class="mini-btn" type="button" data-tc-copy="login">Copy</button></div>
           </div>
           <p id="tcStudentActionStatus" class="tc-student-feedback" role="status"></p>
           <a class="primary-btn tc-launch-button" href="${escapeAttr(tinkercadLink)}" target="_blank" rel="noopener noreferrer">Open Tinkercad Class ↗</a>
-          <div class="tc-student-help"><strong>How to log in:</strong> Open the class link, choose the Class Seat / Student Login option, and enter your Student Login exactly as shown. These details must match the seat already created by your teacher on Tinkercad. Arduino Hub does not automatically sign you in to Autodesk.</div>
-          <p class="tc-student-privacy">Use only your own seat and sign out on shared computers. If Tinkercad does not recognize your Student ID, tell your teacher.</p>
+          <details class="tc-student-help"><summary>How to log in</summary><p> Open the class link, choose the Class Seat / Student Login option, and enter your Student Login exactly as shown. These details must match the seat already created by your teacher on Tinkercad. Arduino Hub does not automatically sign you in to Autodesk.</p>
+          <p class="tc-student-privacy">Use only your own seat and sign out on shared computers. If Tinkercad does not recognize your Student ID, tell your teacher.</p></details>
         </article>`;
     } catch (err) {
       if (serial !== tinkercadLoadSerial) return;
@@ -1138,7 +1201,9 @@
         return { task, review: snap.exists ? snap.data() : {} };
       }));
       if (serial !== projectReviewLoadSerial || currentProfile !== profile || term !== currentTerm) return;
-      target.innerHTML = details.map(({ task, review }) => {
+      const counts = Object.fromEntries(Object.keys(PROJECT_REVIEW_STATUSES).map(k => [k, 0]));
+      details.forEach(({review}) => counts[PROJECT_REVIEW_STATUSES[review?.status] ? review.status : "not-reviewed"]++);
+      target.innerHTML = `<div class="v40-review-summary">${Object.entries(counts).map(([k,n])=>`<div><strong>${n}</strong><small>${PROJECT_REVIEW_STATUSES[k]}</small></div>`).join("")}</div>` + details.map(({ task, review }) => {
         const status = PROJECT_REVIEW_STATUSES[review?.status] ? review.status : "not-reviewed";
         const note = String(review?.note || "").trim();
         let date = "";
@@ -1147,7 +1212,7 @@
         }
         return `<article class="pm-student-review-card">
           <div class="pm-student-review-card-head"><h4>${escapeHtml(task.title || "Arduino activity")}</h4><span class="pm-chip pm-${status}">${escapeHtml(PROJECT_REVIEW_STATUSES[status])}</span></div>
-          ${note ? `<p class="pm-feedback-note"><strong>Teacher feedback:</strong> ${escapeHtml(note)}</p>` : ""}
+          ${note ? `<details class="v40-review-feedback"><summary>Teacher feedback</summary><p class="pm-feedback-note">${escapeHtml(note)}</p></details>` : ""}
           ${date ? `<small class="pm-review-date">Last reviewed: ${escapeHtml(date)}</small>` : ""}
         </article>`;
       }).join("") + '<p class="pm-muted pm-review-disclaimer">Review statuses are updated by your teacher. Your actual saved circuits are on Tinkercad; “Not Reviewed” does not mean you have not submitted a project.</p>';
@@ -1186,42 +1251,15 @@
 
   async function loadLessons() {
     const target = $("#lessonsList");
+    const term = currentTerm, account = profile;
     renderSkeletons(target, 3);
-
     try {
-      const rows = await G10DataService.getLessons(currentTerm, profile.section);
+      const rows = await G10DataService.getLessons(term, account.section);
+      if (term !== currentTerm || account !== profile) return;
+      materialRows.lessons = rows;
       loaded.lessons = true;
-
-      if (!rows.length) {
-        target.innerHTML = emptyState("No published lessons yet", "Lessons for this term will appear here after your teacher publishes them.");
-        return;
-      }
-
-      target.innerHTML = rows.map(item => `
-        <article class="content-card">
-          <div class="file-badge">LESSON ${escapeHtml(String(item.order || ""))}</div>
-          <div class="content-card-body">
-            <div class="content-meta">TERM ${escapeHtml(String(item.term))} • ${formatFileType(item.fileType)}</div>
-            <h3>${escapeHtml(item.title || "Untitled Lesson")}</h3>
-            <p>${escapeHtml(item.description || "")}</p>
-            <div class="content-foot">
-              <small>${item.fileName ? escapeHtml(item.fileName) : "Google Drive file"}</small>
-              <button class="primary-small view-file"
-                data-kind="lesson"
-                data-title="${escapeAttr(item.title || "Lesson")}"
-                data-file-id="${escapeAttr(item.fileId || "")}"
-                data-file-type="${escapeAttr(item.fileType || "")}">
-                VIEW LESSON
-              </button>
-            </div>
-          </div>
-        </article>
-      `).join("");
-
-      bindFileButtons();
-    } catch (err) {
-      target.innerHTML = errorState(err);
-    }
+      renderMaterials("lessons");
+    } catch (err) { if (term === currentTerm && account === profile) target.innerHTML = errorState(err); }
   }
 
   function normalizeActivityAttachments(item) {
@@ -1305,33 +1343,15 @@
 
   async function loadActivities() {
     const target = $("#activitiesList");
+    const term = currentTerm, account = profile;
     renderSkeletons(target, 3);
-
     try {
-      const rows = await G10DataService.getActivities(currentTerm, profile.section);
+      const rows = await G10DataService.getActivities(term, account.section);
+      if (term !== currentTerm || account !== profile) return;
+      materialRows.activities = rows;
       loaded.activities = true;
-
-      if (!rows.length) {
-        target.innerHTML = emptyState("No published activities yet", "Published activities for this term will appear here.");
-        return;
-      }
-
-      target.innerHTML = rows.map(item => `
-        <article class="content-card activity-card">
-          <div class="file-badge red">TASK ${escapeHtml(String(item.order || ""))}</div>
-          <div class="content-card-body">
-            <div class="content-meta">${item.dueDate ? `DUE ${escapeHtml(formatDate(item.dueDate))}` : `TERM ${escapeHtml(String(item.term))}`}</div>
-            <h3>${escapeHtml(item.title || "Untitled Activity")}</h3>
-            <p>${escapeHtml(item.description || "")}</p>
-            ${activityAttachmentsHtml(item)}
-          </div>
-        </article>
-      `).join("");
-
-      bindFileButtons();
-    } catch (err) {
-      target.innerHTML = errorState(err);
-    }
+      renderMaterials("activities");
+    } catch (err) { if (term === currentTerm && account === profile) target.innerHTML = errorState(err); }
   }
 
   // Animate only the first visible appearance of a valid grade movement.
@@ -1480,27 +1500,34 @@
 
   async function refreshDashboardRunningGrade(force = false) {
     const termAtRequest = currentTerm;
+    const accountAtRequest = profile;
     $("#dashboardGradeTerm").textContent = `TERM ${termAtRequest}`;
     $("#dashboardGradeValue").textContent = "…";
+    $("#dashboardTaskProgress").textContent = "—";
+    $("#dashboardMissingText").textContent = "Loading status…";
+    $("#dashboardMissingText").classList.remove("has-missing");
     try {
       const record = await G10DataService.getCompliance(profile.studentId, termAtRequest, force);
-      if (termAtRequest === currentTerm) showStudentGrade(record, "dashboardGrade");
+      if (termAtRequest === currentTerm && accountAtRequest === profile) { showStudentGrade(record, "dashboardGrade"); updateDashboardRequirements(record); }
     } catch (error) {
       console.warn("Could not load running grade:", error);
-      if (termAtRequest === currentTerm) showStudentGrade(null, "dashboardGrade", error);
+      if (termAtRequest === currentTerm && accountAtRequest === profile) { showStudentGrade(null, "dashboardGrade", error); updateDashboardRequirements(null, true); }
     }
   }
 
   async function loadCompliance() {
     const target = $("#complianceList");
     target.innerHTML = `<div class="loading-line">Loading compliance status…</div>`;
+    $("#v40StatusEmpty").classList.add("hidden");
     const termAtRequest=currentTerm;
+    const accountAtRequest=profile;
     try {
       const record = await G10DataService.getCompliance(profile.studentId, termAtRequest, true);
-      if(termAtRequest!==currentTerm)return;
+      if(termAtRequest!==currentTerm || accountAtRequest!==profile)return;
       loaded.compliance = true;
       showStudentGrade(record, "complianceGrade");
       showStudentGrade(record, "dashboardGrade");
+      updateDashboardRequirements(record);
       $("#dashboardGradeTerm").textContent = `TERM ${currentTerm}`;
       $("#complianceTerm").textContent = `Term ${currentTerm}`;
       $("#complianceGradeTerm").textContent = `TERM ${currentTerm}`;
@@ -1509,7 +1536,7 @@
         ? formatDateTime(lastPublished)
         : "Not yet published";
 
-      const tasks = Array.isArray(record.tasks) ? record.tasks : [];
+      const tasks = Array.isArray(record?.tasks) ? record.tasks : [];
       if (!tasks.length) {
         $("#missingCount").textContent = "0";
         $("#totalTaskCount").textContent = "0";
@@ -1616,7 +1643,7 @@
           : "";
 
         return `
-          <article class="compliance-row band-card-${escapeAttr(band)}">
+          <article class="compliance-row band-card-${escapeAttr(band)}" data-status="${missing ? "missing" : "completed"}">
             <div class="status-bar band-${escapeAttr(band)}"></div>
             <div class="compliance-task">
               <small>${escapeHtml(task.categoryLabel || "ACTIVITY")}</small>
@@ -1629,6 +1656,7 @@
           </article>
         `;
       }).join("");
+      applyStatusFilter();
     } catch (err) {
       target.innerHTML = errorState(err);
       showStudentGrade(null, "complianceGrade", err);
@@ -1688,12 +1716,12 @@
 
   function bindFileButtons() {
     $$(".view-file").forEach(btn => {
-      btn.addEventListener("click", () => openViewer({
+      btn.onclick = () => { const file = {
         title: btn.dataset.title,
         fileId: btn.dataset.fileId,
         fileType: btn.dataset.fileType,
         kind: btn.dataset.kind
-      }));
+      }; closeMaterialDetail(); openViewer(file); };
     });
   }
 
@@ -1701,7 +1729,7 @@
     const modal = $("#viewerModal");
     const body = $("#viewerBody");
 
-    $("#viewerType").textContent = file.kind === "activity" ? "ACTIVITY VIEWER" : "LESSON VIEWER";
+    $("#viewerType").textContent = file.kind === "activity" ? "ACTIVITY VIEWER" : file.kind === "announcement" ? "ATTACHMENT VIEWER" : "LESSON VIEWER";
     $("#viewerTitle").textContent = file.title || "Document";
     body.innerHTML = `<div class="viewer-loading">Loading selected file…</div>`;
     modal.classList.remove("hidden");
@@ -1748,6 +1776,11 @@
 
   async function logout() {
     loginReminderRequested = false;
+    closeMaterialDetail();
+    materialRows.lessons = []; materialRows.activities = [];
+    ["lessons","activities"].forEach(k => { $(`#${k}Search`).value = ""; $(`#${k}List`).innerHTML = ""; });
+    $("#announcementsList").innerHTML = "";
+    $("#complianceList").innerHTML = "";
     ++tinkercadLoadSerial;
     ++projectReviewLoadSerial;
     $("#tcStudentAccess").textContent = "";
