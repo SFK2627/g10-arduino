@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcsian-ict10-portal-shell-v40-compact-student";
+const CACHE_NAME = "mcsian-ict10-portal-shell-v41-social-theme";
 
 const CORE_ASSETS = [
   "./",
@@ -11,10 +11,10 @@ const CORE_ASSETS = [
   "./grade-trend.js?v=39-grade-visibility",
   "./grade-visibility.js?v=39-grade-visibility",
   "./music-playlist.js?v=39-grade-visibility",
-  "./app.js?v=40-compact-student",
-  "./styles.css?v=40-compact-student",
+  "./app.js?v=41-social-theme",
+  "./styles.css?v=41-social-theme",
   "./demo-data.js?v=40-compact-student",
-  "./data-service.js?v=40-compact-student",
+  "./data-service.js?v=41-social-theme",
   "./grade-trend.js?v=40-compact-student",
   "./grade-visibility.js?v=40-compact-student",
   "./music-playlist.js?v=40-compact-student",

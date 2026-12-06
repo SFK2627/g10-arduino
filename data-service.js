@@ -370,23 +370,61 @@
     return Number.isNaN(date.getTime()) ? 0 : date.getTime();
   }
 
-  async function loadAnnouncementFeed(section) {
-    const cleanSection = String(section || "").trim();
-    const now = firebase.firestore.Timestamp.now();
+  // Firestore evaluates publishAt against server request.time, not the
+  // student's device clock. Read the server's readTime and current section
+  // using only the signed-in student's own permitted profile document.
+  async function announcementServerContext(user) {
+    const project = cfg.firebase.projectId;
+    const database = `projects/${project}/databases/(default)`;
+    const document = `${database}/documents/students/${user.uid}`;
+    const token = await user.getIdToken();
+    const response = await fetch(`https://firestore.googleapis.com/v1/${database}/documents:batchGet`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ documents: [document], mask: { fieldPaths: ["section"] } }),
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error(`Could not verify announcement server time (HTTP ${response.status}).`);
+    const payload = await response.json();
+    const rows = Array.isArray(payload) ? payload : [payload];
+    const row = rows.find(item => item.found?.name === document);
+    const readTime = Date.parse(row?.readTime || "");
+    const section = row?.found?.fields?.section?.stringValue;
+    if (!row || !Number.isFinite(readTime) || typeof section !== "string" || !section.trim()) {
+      throw new Error("Could not verify your student section and server time. Please sign in again.");
+    }
+    return { section, cutoff: firebase.firestore.Timestamp.fromMillis(readTime) };
+  }
 
+  async function loadAnnouncementFeed(section) {
+    const user = auth?.currentUser;
+    if (!user) throw new Error("Please sign in again.");
+    const uid = user.uid;
+    const checkAccount = () => {
+      if (auth?.currentUser?.uid !== uid) throw new Error("Account changed. Please retry.");
+    };
+    let context;
+    try {
+      context = await announcementServerContext(user);
+    } catch (err) {
+      // Retry once with a fresh token if server context could not be read.
+      console.warn("Announcement server-time lookup failed:", err.message);
+      // Do not use a potentially fast device clock to select scheduled posts.
+      // Retry the authenticated server lookup once; the rules remain unchanged.
+      await user.getIdToken(true);
+      context = await announcementServerContext(user);
+    }
+    checkAccount();
     const queryFor = sectionKey => db
       .collection("announcementFeeds")
       .doc(sectionKey)
       .collection("items")
-      .where("publishAt", "<=", now)
-      .get();
+      .where("publishAt", "<=", context.cutoff)
+      .get({source: "server"});
 
-    const globalPromise = queryFor("ALL_SECTIONS");
-    const sectionPromise = cleanSection
-      ? queryFor(cleanSection)
-      : Promise.resolve(null);
-
-    const results = await Promise.allSettled([globalPromise, sectionPromise]);
+    const targets = [...new Set(["ALL_SECTIONS", context.section].filter(Boolean))];
+    const results = await Promise.allSettled(targets.map(queryFor));
+    checkAccount();
     const docsById = new Map();
     let successfulQueries = 0;
     let firstError = null;
@@ -398,7 +436,7 @@
 
         result.value.docs.forEach(doc => {
           const item = { id: doc.id, ...doc.data() };
-          docsById.set(doc.id, item);
+          if (item.published === true) docsById.set(doc.id, item);
         });
       } else if (!firstError) {
         firstError = result.reason;
@@ -409,7 +447,7 @@
       throw firstError || new Error("Could not load announcements.");
     }
 
-    return Array.from(docsById.values())
+    const rows = Array.from(docsById.values())
       .sort((a, b) => {
         const pinDiff = Number(b.pinned === true) - Number(a.pinned === true);
         if (pinDiff !== 0) return pinDiff;
@@ -417,11 +455,13 @@
         return firestoreTimestampMillis(b.publishAt) -
           firestoreTimestampMillis(a.publishAt);
       });
+    if (firstError) rows.feedWarning = "Some posts could not be loaded. Refresh to retry your section feed.";
+    return rows;
   }
 
   async function getAnnouncements(section, force = false) {
     await init();
-    const key = String(section || "").trim() || "ALL";
+    const key = `${auth?.currentUser?.uid || "demo"}|${String(section || "")}`;
 
     if (!force && cache.announcements[key]) {
       return cache.announcements[key];
@@ -433,7 +473,7 @@
     }
 
     const rows = await loadAnnouncementFeed(section);
-    cache.announcements[key] = rows;
+    if (!rows.feedWarning) cache.announcements[key] = rows;
     return rows;
   }
 

@@ -20,10 +20,23 @@
     try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; } catch (_) { return fallback; }
   }
   function setPreference(key, value) { try { localStorage.setItem(key, value); } catch (_) {} }
+  function applyTheme(mode) {
+    document.documentElement.dataset.studentTheme = mode;
+    setPreference("g10-student-theme", mode);
+    $$('[data-theme-toggle]').forEach(b => {
+      b.textContent = mode === "dark" ? "☀" : "☾";
+      b.title = b.getAttribute("aria-label") || "Theme";
+      b.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      b.title = b.getAttribute("aria-label");
+      b.setAttribute("aria-pressed", String(mode === "dark"));
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",mode === "dark" ? "#111318" : "#b20f1b");
+  }
   function setViewMode(type, mode) {
     const feed = type === "feed";
     const target = feed ? $("#announcementsList") : $("#lessonsList");
     target.dataset.layout = mode;
+    if (feed) $("#page-announcements").dataset.socialStyle = mode;
     $$(`[data-${feed ? "feed" : "lesson"}-mode]`).forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset[feed ? "feedMode" : "lessonMode"] === mode)));
     setPreference(`g10-v40-${type}`, mode);
   }
@@ -118,7 +131,10 @@
   }
 
   function bindEvents() {
-    setViewMode("feed", preference("g10-v40-feed", ["feed","compact","cards"], "feed"));
+    applyTheme(preference("g10-student-theme", ["light","dark"], "light"));
+    $$('[data-theme-toggle]').forEach(b=>b.addEventListener("click",()=>applyTheme(document.documentElement.dataset.studentTheme === "dark" ? "light" : "dark")));
+    const oldFeed = preference("g10-v40-feed", ["feed","compact","cards","facebook","x","threads"], "facebook");
+    setViewMode("feed", ({feed:"facebook",compact:"x",cards:"threads"})[oldFeed] || oldFeed);
     setViewMode("lesson", preference("g10-v40-lesson", ["list","grid"], "list"));
     $$('[data-feed-mode]').forEach(b => b.addEventListener("click", () => setViewMode("feed", b.dataset.feedMode)));
     $$('[data-lesson-mode]').forEach(b => b.addEventListener("click", () => setViewMode("lesson", b.dataset.lessonMode)));
@@ -129,7 +145,7 @@
     $("#v40DetailClose").addEventListener("click", closeMaterialDetail);
     $("#v40DetailDialog").addEventListener("close", () => { $("#v40DetailBody").innerHTML = ""; });
     $$('[data-status-filter]').forEach(b => b.addEventListener("click", () => { statusFilter = b.dataset.statusFilter; applyStatusFilter(); }));
-    $("#announcementsList").addEventListener("click", e => { const b = e.target.closest(".v40-post-more"); if (!b) return; const post = b.closest(".announcement-post"); const expanded = post.classList.toggle("v40-expanded"); b.textContent = expanded ? "See less" : "See more"; b.setAttribute("aria-expanded", String(expanded)); });
+    $("#announcementsList").addEventListener("click", e => { const copy = e.target.closest("[data-copy-post]"); if (copy) { const post = announcementById.get(copy.dataset.copyPost); if (post) { const text = `${post.title || "Announcement"}\n${post.message || ""}`; if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(()=>{copy.querySelector("span").textContent="Copied";}).catch(()=>{copy.querySelector("span").textContent="Copy unavailable";}); else copy.querySelector("span").textContent="Copy unavailable"; } return; } const b = e.target.closest(".v40-post-more"); if (!b) return; const post = b.closest(".announcement-post"); const expanded = post.classList.toggle("v40-expanded"); b.textContent = expanded ? "See less" : "See more"; b.setAttribute("aria-expanded", String(expanded)); });
     $("#loginForm").addEventListener("submit", handleLogin);
     $("#demoBtn").addEventListener("click", () => loginDemo());
     $("#togglePassword").addEventListener("click", togglePassword);
@@ -908,10 +924,13 @@
         return;
       }
 
-      await Promise.all([
+      const metadataResults = await Promise.allSettled([
         hydrateAnnouncementHearts(rows),
         hydrateAnnouncementReads(rows)
       ]);
+      metadataResults.forEach(result => {
+        if (result.status === "rejected") console.warn("Announcement metadata unavailable:", result.reason);
+      });
 
       const latest = latestAnnouncementByPublishDate(rows);
       renderDashboardAnnouncement(latest);
@@ -925,10 +944,6 @@
     const publishDate = announcementDateValue(post.publishAt);
     const hearted = announcementHeartState.get(post.id) === true;
     const unread = announcementReadState.get(post.id) !== true;
-
-    const pinnedBadge = post.pinned === true
-      ? `<span class="announcement-pinned-badge">PINNED</span>`
-      : "";
 
     const newBadge = `
       <span
@@ -951,43 +966,34 @@
       `
       : "";
 
+    const author = post.createdByName || "ICT Teacher";
+    const time = publishDate ? formatDateTime(publishDate) : "Published";
     return `
       <article class="announcement-post ${post.pinned === true ? "pinned" : ""}">
-        <div class="announcement-post-head">
-          <img class="v40-post-avatar" src="icons/icon-192.png" alt="">
-          <div class="v40-post-author"><strong>${escapeHtml(post.createdByName || "ICT Teacher")}</strong><small>${escapeHtml(publishDate ? formatDateTime(publishDate) : "Published")}</small>
-          
-            <div class="announcement-post-badges">
-
-              ${pinnedBadge}
-              ${newBadge}
-            </div>
+        <div class="v41-post-pin">${post.pinned === true ? `<span aria-hidden="true">♧</span> Pinned announcement` : ""}</div>
+        <div class="v41-avatar-wrap"><img class="v40-post-avatar" src="icons/icon-192.png" alt=""></div>
+        <div class="v41-post-content">
+          <div class="announcement-post-head">
+            <div class="v40-post-author"><strong>${escapeHtml(author)}</strong><span class="v41-post-handle">@ict10</span><small>${escapeHtml(time)}</small></div>
+            <div class="announcement-post-badges">${newBadge}</div>
+          </div>
+          <h3>${escapeHtml(post.title || "Announcement")}</h3>
+          <p class="announcement-post-message">${escapeHtml(post.message || "")}</p>
+          ${post.message && (post.message.length > 200 || post.message.split("\n").length > 3) ? `<button class="v40-post-more" type="button" aria-expanded="false">See more</button>` : ""}
+          ${attachment ? `<div class="announcement-attachment-row">${attachment}</div>` : ""}
+          <div class="announcement-post-footer">
+            <button class="announcement-heart-btn ${hearted ? "hearted" : ""}" type="button" data-announcement-id="${escapeAttr(post.id)}" aria-pressed="${hearted ? "true" : "false"}"><svg class="v41-heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><span class="heart-label">${hearted ? "Hearted" : "Heart"}</span></button>
+            <button type="button" class="v41-copy-post" data-copy-post="${escapeAttr(post.id)}" title="Copy announcement text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button>
           </div>
         </div>
-        <h3>${escapeHtml(post.title || "Announcement")}</h3>
-
-        <p class="announcement-post-message">${escapeHtml(post.message || "")}</p>
-        ${post.message ? `<button class="v40-post-more" type="button" aria-expanded="false">See more</button>` : ""}
-
-        ${attachment ? `<div class="announcement-attachment-row">${attachment}</div>` : ""}
-
-        <div class="announcement-post-footer">
-          
-          <button
-            class="announcement-heart-btn ${hearted ? "hearted" : ""}"
-            type="button"
-            data-announcement-id="${escapeAttr(post.id)}"
-            aria-pressed="${hearted ? "true" : "false"}">
-            <span class="heart-symbol">♥</span>
-            <span class="heart-label">${hearted ? "Hearted" : "Heart"}</span>
-          </button>
-        </div>
-      </article>
-    `;
+      </article>`;
   }
 
   async function loadAnnouncements(force = false) {
     const target = $("#announcementsList");
+    const notice = $("#v41FeedNotice");
+    const account = profile;
+    notice.classList.add("hidden");
     target.innerHTML = `<div class="loading-line">Loading announcements…</div>`;
 
     try {
@@ -996,27 +1002,35 @@
         force
       );
 
+      if (account !== profile) return;
+      const partial = rows.feedWarning;
+      if (partial) { notice.textContent = partial; notice.classList.remove("hidden"); }
       currentAnnouncementRows = rows;
-      loaded.announcements = true;
 
       if (!rows.length) {
+        loaded.announcements = true;
         target.innerHTML = emptyState(
-          "No announcements yet",
-          "There are no published announcements for your section right now."
+          partial ? "Some posts are unavailable" : "No announcements yet",
+          partial ? "Refresh to retry the remaining feed." : "There are no published announcements for your section right now."
         );
         renderDashboardAnnouncement(null);
         updateAnnouncementUnreadBadges([]);
         return;
       }
 
-      await Promise.all([
+      const metadataResults = await Promise.allSettled([
         hydrateAnnouncementHearts(rows),
         hydrateAnnouncementReads(rows)
       ]);
+      metadataResults.forEach(result => {
+        if (result.status === "rejected") console.warn("Announcement metadata unavailable:", result.reason);
+      });
 
+      if (account !== profile) return;
       target.innerHTML = rows
         .map(announcementPostHtml)
         .join("");
+      loaded.announcements = true;
 
       bindFileButtons();
 
@@ -1027,12 +1041,19 @@
       // Opening the Announcements page counts as reading the visible posts.
       // A short delay lets the student actually see the NEW markers first.
       setTimeout(() => {
-        if (currentPage === "announcements") {
+        if (currentPage === "announcements" && account === profile) {
           markCurrentAnnouncementsRead(rows);
         }
       }, 900);
     } catch (err) {
+      if (account !== profile) return;
+      loaded.announcements = false;
+      console.warn("Announcement feed failed:", err);
       target.innerHTML = errorState(err);
+      if (err?.code === "permission-denied" || /permissions/i.test(err?.message || "")) {
+        notice.textContent = "Check that you are signed in to the correct student account, then Refresh. If the error remains, sign out and sign in again.";
+        notice.classList.remove("hidden");
+      }
     }
   }
 

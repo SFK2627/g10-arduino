@@ -8480,3 +8480,101 @@ button {
 #appView .compliance-summary #totalTaskCount{color:#1769aa;}
 #appView .sidebar-brand-copy strong{display:flex;gap:4px;justify-content:flex-start;white-space:nowrap;}
 @media(max-width:600px){#appView .term-select{width:88px;min-width:88px;padding:0 8px;font-size:.76rem;}#appView .mobile-logout-btn{width:36px;min-width:36px;height:36px;justify-content:center;padding:0;box-shadow:none;}#appView .mobile-logout-mark{background:transparent;}#appView .announcement-actions .text-link{font-size:.7rem;}#appView #lessonsList[data-layout=grid]{grid-template-columns:repeat(2,minmax(0,1fr));}#appView #lessonsList[data-layout=grid] .v40-material-row{flex-direction:column;gap:5px;}#appView #lessonsList[data-layout=grid] .v40-material-copy{width:100%;}#appView #lessonsList[data-layout=grid] .v40-material-end{align-self:flex-end;}#appView #lessonsList[data-layout=grid] .empty-state{grid-column:1/-1;}}
+
+/* v41 — distinct social layouts, student theme. */
+.v41-theme-toggle{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #d5d9df;border-radius:9px;background:#fff;color:#1c232b;font-size:1.25rem;line-height:1;padding:0;cursor:pointer;}
+.v41-login-tools{display:flex;justify-content:flex-end;margin-bottom:8px;}
+#appView .v41-feed-notice{max-width:680px;margin:0 auto 10px;padding:10px 12px;border:1px solid #d5a74b;border-radius:8px;background:#fff6e5;color:#72500b;font-size:.8rem;}
+#appView .announcement-feed{--social-text:#14171a;--social-muted:#65676b;--social-line:#e1e4e8;--social-bg:#fff;--social-accent:#1877f2;max-width:680px;min-width:0;}
+#appView .announcement-post{color:var(--social-text);background:var(--social-bg);border-color:var(--social-line);display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:10px;padding:14px 16px;position:relative;}
+#appView .announcement-post.pinned{border-left:0;}
+#appView .v41-post-pin{grid-column:1/-1;color:var(--social-muted);font-size:.72rem;font-weight:650;margin-bottom:7px;}
+#appView .v41-post-pin:empty{display:none;}
+#appView .v41-avatar-wrap{grid-column:1;grid-row:auto;position:relative;min-width:0;}
+#appView .v40-post-avatar{width:40px;height:40px;display:block;}
+#appView .v41-post-content{grid-column:2;min-width:0;}
+#appView .announcement-post-head{align-items:flex-start;justify-content:space-between;gap:4px;min-height:0;margin:0 0 7px;}
+#appView .v40-post-author{gap:2px 6px;}
+#appView .v40-post-author>strong{font-size:.91rem;line-height:1.35;}
+#appView .v40-post-author>small,#appView .v41-post-handle{font-size:.75rem;color:var(--social-muted);font-weight:400;line-height:1.35;}
+#appView .v41-post-handle{display:none;}
+#appView .announcement-post h3{font-size:.98rem;letter-spacing:0;line-height:1.35;}
+#appView .announcement-post-message{color:var(--social-text);font-size:.91rem;line-height:1.5;}
+#appView .v40-post-more{color:var(--social-accent);min-height:25px;font-size:.82rem;padding:2px 0;}
+#appView .announcement-post-footer{border-top:1px solid var(--social-line);gap:10px;padding:6px 0 0;margin:10px 0 0;}
+#appView .announcement-post-footer button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:6px;background:transparent;box-shadow:none;color:var(--social-muted);font-size:.8rem;font-weight:600;min-height:32px;padding:5px 10px;}
+#appView .announcement-post-footer button:hover{background:#80808015;}
+#appView .announcement-post-footer .hearted{color:#e83e67;}
+#appView .v41-heart-icon,#appView .v41-copy-post svg{width:20px;height:20px;flex:none;}
+#appView .hearted .v41-heart-icon{fill:currentColor;}
+#appView .announcement-attachment-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;color:var(--social-text);background:#8080800c;border:1px solid var(--social-line);padding:10px;border-radius:9px;}
+/* Facebook: isolated rounded cards, stacked metadata, full-width text/actions. */
+#appView .announcement-feed[data-layout=facebook]{background:transparent;border:0;gap:12px;overflow:visible;max-width:620px;}
+#appView .announcement-feed[data-layout=facebook] .announcement-post{border:1px solid var(--social-line);border-radius:10px;box-shadow:0 1px 2px #00000016;grid-template-columns:42px minmax(0,1fr);row-gap:0;}
+#appView .announcement-feed[data-layout=facebook] .v41-post-content{display:contents;}
+#appView .announcement-feed[data-layout=facebook] .announcement-post-head{grid-column:2;align-self:center;min-height:40px;margin:0;}
+#appView .announcement-feed[data-layout=facebook] .announcement-post h3,#appView .announcement-feed[data-layout=facebook] .announcement-post-message,#appView .announcement-feed[data-layout=facebook] .v40-post-more,#appView .announcement-feed[data-layout=facebook] .announcement-attachment-row,#appView .announcement-feed[data-layout=facebook] .announcement-post-footer{grid-column:1/-1;}
+#appView .announcement-feed[data-layout=facebook] h3{margin-top:12px;font-size:1rem;}
+#appView .announcement-feed[data-layout=facebook] .v40-post-more{justify-self:start;color:var(--social-text);font-weight:700;}
+#appView .announcement-feed[data-layout=facebook] .announcement-post-footer button{flex:1;}
+/* X: edge-to-edge flat timeline, compact inline identity and action icons. */
+#appView .announcement-feed[data-layout=x]{--social-accent:#1d9bf0;border-radius:0;gap:0;max-width:600px;border-top:0;border-bottom:0;}
+#appView .announcement-feed[data-layout=x] .announcement-post{border:0;border-bottom:1px solid var(--social-line);border-radius:0;padding:12px 14px;grid-template-columns:40px minmax(0,1fr);}
+#appView .announcement-feed[data-layout=x] .v41-post-handle{display:inline;}
+#appView .announcement-feed[data-layout=x] .v40-post-author>small{flex-basis:auto;}
+#appView .announcement-feed[data-layout=x] .v40-post-author>small::before{content:'· ';}
+#appView .announcement-feed[data-layout=x] .announcement-post-head{margin-bottom:3px;}
+#appView .announcement-feed[data-layout=x] .announcement-post h3{font-size:.9rem;font-weight:650;}
+#appView .announcement-feed[data-layout=x] .announcement-post-message{font-size:.9rem;line-height:1.45;-webkit-line-clamp:5;}
+#appView .announcement-feed[data-layout=x] .announcement-post-footer{border:0;padding:0;margin-top:8px;gap:26px;}
+#appView .announcement-feed[data-layout=x] .announcement-post-footer button{padding:5px 2px;font-weight:400;}
+/* Threads: narrow conversation column, vertical avatar rails, monochrome controls. */
+#appView .announcement-feed[data-layout=threads]{--social-accent:var(--social-text);max-width:640px;border:1px solid var(--social-line);border-radius:18px;gap:0;}
+#appView .announcement-feed[data-layout=threads] .announcement-post{grid-template-columns:36px minmax(0,1fr);padding:16px 18px;border-bottom:1px solid var(--social-line);}
+#appView .announcement-feed[data-layout=threads] .announcement-post:last-child{border-bottom:0;}
+#appView .announcement-feed[data-layout=threads] .v40-post-avatar{width:36px;height:36px;}
+#appView .announcement-feed[data-layout=threads] .v41-avatar-wrap::after{content:'';position:absolute;left:17px;top:46px;bottom:0;width:2px;background:var(--social-line);border-radius:2px;}
+#appView .announcement-feed[data-layout=threads] .v40-post-author>small{flex-basis:auto;}
+#appView .announcement-feed[data-layout=threads] .v40-post-author{justify-content:space-between;}
+#appView .announcement-feed[data-layout=threads] .announcement-post-message{font-size:.91rem;line-height:1.6;-webkit-line-clamp:6;}
+#appView .announcement-feed[data-layout=threads] .announcement-post-footer{border:0;padding:0;gap:14px;margin-top:10px;}
+#appView .announcement-feed[data-layout=threads] .announcement-post-footer button{padding:4px 0;color:var(--social-text);font-weight:500;}
+#appView .announcement-feed[data-layout=threads] .announcement-post-footer .hearted{color:#e83e67;}
+#appView .announcement-feed .announcement-post.v40-expanded .announcement-post-message{display:block;overflow:visible;}
+#appView #page-announcements[data-social-style=facebook] [data-feed-mode=facebook]{color:#1877f2;}
+#appView #page-announcements[data-social-style=x] [data-feed-mode=x],#appView #page-announcements[data-social-style=threads] [data-feed-mode=threads]{color:var(--v40-ink);}
+/* Dark palette, scoped to student HTML only. Keep grade colors and status semantics. */
+html[data-student-theme=dark]{color-scheme:dark;--ink:#edf0f5;--ink-2:#d5dae2;--muted:#aab2bd;--line:#343940;--paper:#1e2228;--soft:#121418;--red-700:#ff818c;--red-800:#ff9da6;--blue:#79b7ff;--green:#74d9a0;--shadow:0 8px 28px #0004;background:#121418;}
+html[data-student-theme=dark] body{background:#121418;color:#edf0f5;}
+html[data-student-theme=dark] #appView{--v40-line:#343940;--v40-ink:#edf0f5;--v40-muted:#aab2bd;--v40-surface:#1e2228;background:#121418;color:var(--v40-ink);}
+html[data-student-theme=dark] #appView :is(.main-area,.page){background:#121418;color:#edf0f5;}
+html[data-student-theme=dark] #appView :is(.topbar,.info-card,.quick-card,.portal-announcement-preview,.v40-requirements,.v40-material-row,.compliance-summary,.missing-card,.compliance-row,.tc-student-card,.pm-student-review-card,.v40-review-summary>div,.empty-state,.loading-line,.v40-search,.term-select,.refresh-btn,.mini-btn,.secondary-small,.score-pill){background:#1e2228;color:#edf0f5;border-color:#343940;box-shadow:none;}
+html[data-student-theme=dark] #appView :is(.tc-credential,.tc-student-help,.pm-feedback-note,.missing-item,.compliance-summary-item,.v40-material-icon,.announcement-mark){background:#272c33;color:#edf0f5;border-color:#3b4149;}
+html[data-student-theme=dark] #appView :is(.card-title,.compliance-task strong,.tc-credential strong,.pm-student-review-card h4,.missing-item-text strong,.v40-material-copy strong,.compliance-summary-value){color:#edf0f5;}
+html[data-student-theme=dark] #appView :is(.muted,.card-kicker,.v40-subtle,.v40-material-preview,.v40-material-copy small,.v40-material-end,.compliance-task small,.tc-credential small,.tc-student-privacy,.pm-review-date,.pm-review-disclaimer,.announcement-meta,.announcement-preview-message,.missing-item-text small,.section-subtitle){color:#aab2bd;}
+html[data-student-theme=dark] #appView :is(.text-link,.eyebrow.dark,.section-kicker){color:#ffa3ad;}
+html[data-student-theme=dark] #appView .v40-switch{background:#272c33;}
+html[data-student-theme=dark] #appView .v40-switch button{color:#c2c8d0;}
+html[data-student-theme=dark] #appView .v40-switch button[aria-pressed=true]{background:#3b4149;color:#fff;}
+html[data-student-theme=dark] #appView .v41-theme-toggle,html[data-student-theme=dark] .v41-theme-toggle{background:#272c33;color:#f5d579;border-color:#434a54;}
+html[data-student-theme=dark] #appView .announcement-feed{--social-bg:#242526;--social-text:#e4e6eb;--social-muted:#b0b3b8;--social-line:#3e4042;--social-accent:#4599ff;background:transparent;border-color:var(--social-line);}
+html[data-student-theme=dark] #appView .announcement-feed[data-layout=x]{--social-bg:#000;--social-text:#e7e9ea;--social-muted:#93999e;--social-line:#2f3336;--social-accent:#1d9bf0;background:#000;}
+html[data-student-theme=dark] #appView .announcement-feed[data-layout=threads]{--social-bg:#181818;--social-text:#f3f5f7;--social-muted:#a0a0a0;--social-line:#363636;--social-accent:#f3f5f7;background:#181818;}
+html[data-student-theme=dark] #appView .announcement-feed .announcement-attachment-btn{color:var(--social-text);background:#ffffff08;border-color:var(--social-line);}
+html[data-student-theme=dark] #appView .v40-post-author>small{color:var(--social-muted);}
+html[data-student-theme=dark] #appView .v41-feed-notice{background:#302719;border-color:#69542e;color:#f1ce88;}
+html[data-student-theme=dark] #appView .compliance-summary #missingCount,html[data-student-theme=dark] #appView #dashboardMissingText.has-missing{color:#ff9ba4;}
+html[data-student-theme=dark] #appView .compliance-summary #totalTaskCount{color:#8bc2ff;}
+html[data-student-theme=dark] #appView #dashboardMissingText{color:#85e2ab;}
+html[data-student-theme=dark] :is(.login-panel,.login-card,.v40-detail-dialog,.viewer-dialog,.viewer-header,.login-reminder-dialog,.login-reminder-body,.password-change-dialog,.compliance-legend-dialog){background:#1e2228;color:#edf0f5;border-color:#343940;}
+html[data-student-theme=dark] :is(.login-card,.password-change-dialog) :is(input,.ghost-small,.secondary-btn){background:#272c33;color:#edf0f5;border-color:#424953;}
+html[data-student-theme=dark] .v40-detail-dialog>header,html[data-student-theme=dark] .v40-detail-attachment{border-color:#343940;}
+html[data-student-theme=dark] .v40-detail-dialog #v40DetailClose{background:#353b44;color:#fff;}
+html[data-student-theme=dark] .v40-detail-dialog>header small{color:#ffa3ad;}
+html[data-student-theme=dark] :is(.login-reminder-hero,.login-reminder-missing-section,.login-reminder-list,.login-reminder-list-item,.compliance-legend-row){background:#272c33;color:#edf0f5;border-color:#343940;}
+@media(max-width:600px){#appView .v41-theme-toggle{width:32px;height:32px;}#appView .topbar #modePill{display:none;}#appView .topbar>div:first-child{min-width:0;}#appView .topbar .top-actions{gap:4px;}#appView .announcement-feed[data-layout=facebook]{gap:8px;}#appView .announcement-feed[data-layout=facebook] .announcement-post{padding:12px;}#appView .announcement-feed[data-layout=x],#appView .announcement-feed[data-layout=threads]{margin:0 -10px;border-left:0;border-right:0;border-radius:0;}#appView .announcement-feed[data-layout=x] .announcement-post,#appView .announcement-feed[data-layout=threads] .announcement-post{padding:12px 10px;gap:8px;}#appView .announcement-feed .announcement-post-message{font-size:.88rem;}#appView .announcement-feed .v40-post-author>small{font-size:.68rem;}}
+html[data-student-theme=dark] #appView :is(.compliance-summary-updated,.legend-icon-btn,#dashboardAnnouncementHeart){background:#272c33;color:#edf0f5;border-color:#434a54;}
+html[data-student-theme=dark] #appView .compliance-summary .compliance-summary-updated{background:#272c33;}
+html[data-student-theme=dark] #appView #dashboardAnnouncementHeart.hearted{color:#ff879f;background:#3c2530;border-color:#69404b;}
+html[data-student-theme=dark] #appView .compliance-summary .compliance-summary-date{color:#edf0f5;}
+html[data-student-theme=dark] #appView .announcement-post-footer .hearted{color:#ff7398;}
