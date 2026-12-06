@@ -30,7 +30,7 @@
     if (Number(term) <= 1 || !record) return null;
     const movement = record.gradeMovement;
     if (!movement || Number(movement.previousTerm) !== Number(term) - 1) return null;
-    if (numericGrade(record.termGrade, record.gradeStatus, record.gradeType) === null) return null;
+    if (numericGrade(record.termGrade, record.gradeStatus, record.gradeType) === null && !(record.gradeMode === "color" && ["white","green","yellow","gray","orange","red"].includes(record.gradeBand))) return null;
     const allowed = ["improved", "declined", "unchanged", "unavailable"];
     if (!allowed.includes(movement.trend)) return null;
     return movement.trend;

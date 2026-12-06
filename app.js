@@ -390,7 +390,7 @@
       icon.textContent = "i";
       title.textContent = "Academic Update";
       statusTitle.textContent = "No requirements published for this term yet.";
-      message.textContent = "Your running grade will appear above after your teacher publishes an update.";
+      message.textContent = "Your academic standing will appear above after your teacher publishes an update.";
       missingSection.classList.add("hidden");
       list.innerHTML = "";
       return;
@@ -1392,18 +1392,22 @@
     const status = String(record?.gradeStatus || "").trim().toUpperCase();
     const type = String(record?.gradeType || "").trim().toLowerCase();
     const value = record?.termGrade;
-    const label = "RUNNING GRADE";
+    const label = "ACADEMIC STANDING";
     const asOf = gradeAsOfLabel(record);
 
     if (status === "INC" || type === "incomplete") {
       return { label, value: status || "INC",
         note: `Incomplete standing • ${asOf}. Check your missing requirements.` };
     }
+    if(record?.gradeMode === "color") {
+      const band=G10GradeVisibility.bands.find(b=>b.key===record.gradeBand);
+      return {label,value:band?band.name:"—",band:band?.key||null,mode:"color",note:band?`${asOf}${type==="provisional"?" • Provisional grade":""}`:"Not yet available. Your teacher needs to publish an updated grade."};
+    }
     if (value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))) {
       const number = Number(value);
       const text = String(Math.round(number * 100) / 100);
       return { label, value: text,
-        note: `${asOf}${type === "provisional" ? " • Pending confirmation" : ""}` };
+        note: `${asOf}${type === "provisional" ? " • Provisional grade" : ""}` };
     }
     return { label, value: "—",
       note: "Not yet available. Your teacher needs to publish an updated grade." };
@@ -1411,11 +1415,25 @@
 
   function showStudentGrade(record, prefix, loadError = null) {
     const grade = loadError
-      ? { label: "RUNNING GRADE", value: "—", note: "Unable to load right now. Please refresh." }
+      ? { label: "ACADEMIC STANDING", value: "—", note: "Unable to load right now. Please refresh." }
       : studentGradeView(record);
     $(`#${prefix}Label`).textContent = grade.label;
     $(`#${prefix}Value`).textContent = grade.value;
     $(`#${prefix}Note`).textContent = grade.note;
+    const valueNode=$(`#${prefix}Value`);
+    valueNode.classList.toggle("standing-color",Boolean(grade.band));
+    valueNode.dataset.gradeBand=grade.band||"";
+    const card=valueNode.closest(".student-running-grade");
+    if(card){
+      let legend=card.querySelector(".standing-legend");
+      if(!legend){
+        legend=document.createElement("details");legend.className="standing-legend";
+        legend.innerHTML='<summary>View Color Legend</summary><div class="standing-legend-grid">'+G10GradeVisibility.bands.map(b=>`<div><span class="standing-swatch" data-grade-band="${b.key}"></span><span>${b.name}</span><strong>${b.range}</strong></div>`).join("")+'</div>';
+        card.querySelector(".student-running-grade-copy").append(legend);
+      }
+      legend.classList.toggle("hidden",record?.gradeMode!=="color"||Boolean(loadError));
+      if(record?.gradeMode!=="color"||Boolean(loadError))legend.open=false;
+    }
 
     const pill = $(`#${prefix}Trend`);
     if (pill) {
@@ -1476,9 +1494,10 @@
   async function loadCompliance() {
     const target = $("#complianceList");
     target.innerHTML = `<div class="loading-line">Loading compliance status…</div>`;
-
+    const termAtRequest=currentTerm;
     try {
-      const record = await G10DataService.getCompliance(profile.studentId, currentTerm, true);
+      const record = await G10DataService.getCompliance(profile.studentId, termAtRequest, true);
+      if(termAtRequest!==currentTerm)return;
       loaded.compliance = true;
       showStudentGrade(record, "complianceGrade");
       showStudentGrade(record, "dashboardGrade");
@@ -1592,7 +1611,7 @@
         const hasScore = !missing && task?.score !== null && task?.score !== undefined &&
           task?.score !== "" && Number.isFinite(numericScore);
 
-        const score = (isTermAssessment || isPerformanceTask) && hasMax
+        const score = (record.complianceSchemaVersion >= 8 ? task.showScore === true : (isTermAssessment || isPerformanceTask)) && hasMax
           ? `<span class="score-pill term-assessment-score">${hasScore ? escapeHtml(formatComplianceScore(numericScore)) : "—"} / ${escapeHtml(formatComplianceScore(numericMaxScore))}</span>`
           : "";
 

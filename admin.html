@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121316">
   <title>Admin • MCSian ICT 10 Portal</title>
-  <link rel="stylesheet" href="styles.css?v=38-animated-grade-arrows">
+  <link rel="stylesheet" href="styles.css?v=39-grade-visibility">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -21,13 +21,14 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <script defer src="firebase-config.js"></script>
-  <script defer src="demo-data.js?v=38-animated-grade-arrows"></script>
-  <script defer src="data-service.js?v=38-animated-grade-arrows"></script>
-  <script defer src="grade-trend.js?v=38-animated-grade-arrows"></script>
-  <script defer src="music-playlist.js?v=38-animated-grade-arrows"></script>
-  <script defer src="performance-analytics.js?v=38-animated-grade-arrows"></script>
-  <script defer src="admin.js?v=38-animated-grade-arrows"></script>
-  <script defer src="pwa.js?v=38-animated-grade-arrows"></script>
+  <script defer src="demo-data.js?v=39-grade-visibility"></script>
+  <script defer src="data-service.js?v=39-grade-visibility"></script>
+  <script defer src="grade-trend.js?v=39-grade-visibility"></script>
+  <script defer src="grade-visibility.js?v=39-grade-visibility"></script>
+  <script defer src="music-playlist.js?v=39-grade-visibility"></script>
+  <script defer src="performance-analytics.js?v=39-grade-visibility"></script>
+  <script defer src="admin.js?v=39-grade-visibility"></script>
+  <script defer src="pwa.js?v=39-grade-visibility"></script>
 </head>
 <body>
   <section id="adminLoginView" class="admin-login">
@@ -257,7 +258,7 @@
           <div>
             <p class="section-kicker">GRADE 10 • ADMIN ANALYTICS</p>
             <h3>Section Performance Overview</h3>
-            <p>Real published compliance snapshots • Only numeric running grades count toward averages.</p>
+            <p>Real published compliance snapshots • Only numeric academic standings count toward averages.</p>
           </div>
           <div class="perf-heading-actions">
             <label><span>Term</span><select id="perfTerm"><option value="1">Term 1</option><option value="2">Term 2</option><option value="3">Term 3</option></select></label>
@@ -283,7 +284,7 @@
             <details class="panel perf-panel perf-collapsible" data-perf-collapse="grade-distribution" open>
               <summary class="perf-collapse-summary"><h3>Grade Distribution</h3><span class="perf-collapse-indicator" aria-hidden="true"></span></summary>
               <div class="perf-collapse-content">
-                <p>Click a band to filter students. Grade bands are for running grades, not WW/PT task percentages.</p>
+                <p>Click a band to filter students. Grade bands are for academic standings, not WW/PT task percentages.</p>
                 <div id="perfGradeChart" class="perf-grade-chart"></div>
                 <small id="perfGradeNote" class="perf-muted"></small>
               </div>
@@ -291,7 +292,7 @@
             <details class="panel perf-panel perf-collapsible" data-perf-collapse="grade-movement" open>
               <summary class="perf-collapse-summary"><h3 id="perfMovementHeading">Grade Movement</h3><span class="perf-collapse-indicator" aria-hidden="true"></span></summary>
               <div class="perf-collapse-content">
-                <p>Compares running grades with the immediately previous term. Sync &amp; Publish to read the preceding Google Sheet tab.</p>
+                <p>Compares academic standings with the immediately previous term. Sync &amp; Publish to read the preceding Google Sheet tab.</p>
                 <div id="perfTrends" class="perf-trends"></div>
                 <small id="perfTrendNote" class="perf-muted"></small>
               </div>
@@ -300,7 +301,7 @@
           <details class="panel perf-panel perf-collapsible perf-priority-panel" data-perf-collapse="priority" open>
             <summary class="perf-collapse-summary"><h3>Priority Students</h3><span class="perf-collapse-indicator" aria-hidden="true"></span></summary>
             <div class="perf-collapse-content">
-              <p>Grade declined, at least 2 lackings, or running grade below 75. Click to view scores.</p>
+              <p>Grade declined, at least 2 lackings, or academic standing below 75. Click to view scores.</p>
               <div id="perfPriority" class="perf-priority"></div>
             </div>
           </details>
@@ -317,7 +318,7 @@
                 </div>
               </details>
             </div>
-            <div class="perf-table-wrap"><table class="perf-students-table"><thead><tr><th>Student</th><th>Running Grade</th><th>Grade Movement</th><th>Requirements</th><th>Actions</th></tr></thead><tbody id="perfStudents"></tbody></table></div>
+            <div class="perf-table-wrap"><table class="perf-students-table"><thead><tr><th>Student</th><th>Academic Standing</th><th>Grade Movement</th><th>Requirements</th><th>Actions</th></tr></thead><tbody id="perfStudents"></tbody></table></div>
             <div id="perfStudentCards" class="perf-student-cards" aria-label="Student performance cards"></div>
           </article>
         </div>
@@ -750,6 +751,20 @@
             </div>
           </article>
 
+          <article class="panel compliance-v2-task-panel" id="gradeVisibilityPanel">
+            <div class="compliance-v2-heading"><div><p class="section-kicker">STUDENT PORTAL</p><h3>Grade &amp; Score Visibility</h3><p>Applies to all Grade 10 sections and published terms. Admin records always retain full scores.</p></div></div>
+            <div class="grade-visibility-controls">
+              <label class="grade-mode-field">Academic Standing Display <select id="gradeDisplayMode" disabled><option value="color">Color Grade + Legend</option><option value="numeric">Numerical Grade</option></select></label>
+              <fieldset><legend>Show actual task scores</legend>
+                <label><input id="showWWScores" type="checkbox" disabled> Written Works</label>
+                <label><input id="showPTScores" type="checkbox" disabled> Performance Tasks (PETA)</label>
+                <label><input id="showTAScores" type="checkbox" disabled> Term Assessment</label>
+              </fieldset>
+            </div>
+            <button id="applyGradeVisibilityBtn" class="primary-btn" type="button" disabled>SAVE &amp; APPLY VISIBILITY</button>
+            <p class="ww-repair-help">Rebuilds existing student snapshots from saved Admin records. No Google Sheets sync is needed unless raw records are missing. Save again to retry any failed updates.</p>
+            <div id="gradeVisibilityStatus" class="admin-status" role="status" aria-live="polite"></div>
+          </article>
           <article class="panel compliance-v2-task-panel">
             <div class="compliance-v2-heading">
               <div>
@@ -802,7 +817,7 @@
                 CHECK / REPAIR WW COLORS
               </button>
             </div>
-            <p class="ww-repair-help">If completed Written Works still appear gray, use Check / Repair WW Colors. It checks the admin-only scores for the selected sections and term, then repairs the student color bands without revealing WW scores.</p>
+            <p class="ww-repair-help">If completed Written Works still appear gray, use Check / Repair WW Colors. It rebuilds the student snapshots for the selected sections and term using the saved visibility policy.</p>
             <div id="wwRepairStatus" class="admin-status" role="status"></div>
             <div id="syncStatus" class="admin-status"></div>
           </article>
@@ -813,7 +828,7 @@
                 <p class="section-kicker">SYNC PREVIEW</p>
                 <h3>Compliance Preview</h3>
                 <p id="syncPreviewNote">No preview loaded yet.</p>
-                <p class="running-grade-preview-disclaimer">Running Grade is the student's current standing only—not the final term grade. It may increase or decrease before the term ends.</p>
+                <p class="running-grade-preview-disclaimer">Academic Standing is based on the published E-Class Record. Provisional grades may change.</p>
               </div>
             </div>
             <div id="syncActiveTasks"></div>
@@ -851,12 +866,13 @@
           </div>
         </div>
 
-        <section class="student-running-grade login-reminder-grade" aria-label="Sample running grade">
+        <section class="student-running-grade login-reminder-grade" aria-label="Sample academic standing">
           <div class="student-running-grade-copy">
-            <span class="grade-card-kicker">RUNNING GRADE</span>
-            <strong class="grade-card-number">89.50 <span class="admin-preview-sample-pill">SAMPLE</span></strong>
-            <small id="adminLoginReminderPreviewGradeNote">Example grade only — actual running grade and update date vary by student.</small>
-            <p class="grade-card-disclaimer">This is your current running grade, not your final term grade. It may increase or decrease before the term ends.</p>
+            <span class="grade-card-kicker">ACADEMIC STANDING</span>
+            <div class="grade-card-value-line"><strong class="grade-card-number" id="adminLoginReminderPreviewGradeValue">—</strong><span class="admin-preview-sample-pill">SAMPLE</span></div>
+            <details id="adminPreviewStandingLegend" class="standing-legend hidden"></details>
+            <small id="adminLoginReminderPreviewGradeNote">Example grade only — actual academic standing and update date vary by student.</small>
+            <p class="grade-card-disclaimer">Based on the published E-Class Record.</p>
           </div>
           <div class="grade-card-term" id="adminLoginReminderPreviewGradeTerm">TERM 1</div>
         </section>

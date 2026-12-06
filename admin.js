@@ -27,6 +27,8 @@
   };
 
   let complianceSettingsCache = null;
+  let gradeVisibility = null;
+  let visibilityBusy = false;
   let activeComplianceTaskGroup = "ww";
 
   let editingAnnouncementId = null;
@@ -269,6 +271,7 @@
     $("#previewComplianceBtn").addEventListener("click", previewSync);
     $("#publishSyncBtn").addEventListener("click", publishSync);
     $("#repairWWColorsBtn").addEventListener("click", repairWrittenWorkColors);
+    $("#applyGradeVisibilityBtn").addEventListener("click", applyGradeVisibility);
 
     $("#refreshLessonsAdmin").addEventListener("click", loadAdminLessons);
     $("#refreshActivitiesAdmin").addEventListener("click", loadAdminActivities);
@@ -691,6 +694,17 @@
     dialog.classList.remove("is-positive", "is-warning", "is-neutral");
     meta.textContent = `Student Preview • ${adminReminderTermName()}`;
     $("#adminLoginReminderPreviewGradeTerm").textContent = `TERM ${Number($("#settingCurrentTerm").value || 1)}`;
+    const previewGrade=$("#adminLoginReminderPreviewGradeValue");
+    try {
+      const policy=await readGradeVisibility();
+      const band=policy.gradeMode==="color"?G10GradeVisibility.bands.find(b=>b.key===G10GradeVisibility.gradeBand(89.5)):null;
+      previewGrade.textContent=band?band.name:"89.50";
+      previewGrade.dataset.gradeBand=band?.key||"";
+      previewGrade.classList.toggle("standing-color",!!band);
+      const legend=$("#adminPreviewStandingLegend");
+      legend.innerHTML='<summary>View Color Legend</summary><div class="standing-legend-grid">'+G10GradeVisibility.bands.map(b=>`<div><span class="standing-swatch" data-grade-band="${b.key}"></span><span>${b.name}</span><strong>${b.range}</strong></div>`).join("")+'</div>';
+      legend.classList.toggle("hidden",!band);
+    } catch (_) { previewGrade.textContent="—"; previewGrade.classList.remove("standing-color");$("#adminPreviewStandingLegend").classList.add("hidden"); }
     $("#adminLoginReminderPreviewGradeNote").textContent = "Sample display • Actual grade and update date will appear for each student.";
 
     if (isMissing) {
@@ -3473,10 +3487,11 @@
           if (!id || duplicateIdCounts.get(id) !== 1) return { uid: student.uid, current: null, previous: null, comparison: null };
           const ref = db.collection("studentCompliance").doc(id).collection("terms");
           const adminRef = db.collection("adminCompliance").doc(id).collection("terms");
-          const [currentSnap, previousSnap, currentAdminSnap] = await Promise.all([
+          const [currentSnap, previousSnap, currentAdminSnap, previousAdminSnap] = await Promise.all([
             ref.doc(`term${term}`).get(),
             term === 1 ? Promise.resolve(null) : ref.doc(`term${term - 1}`).get(),
-            term === 1 ? Promise.resolve(null) : adminRef.doc(`term${term}`).get()
+            adminRef.doc(`term${term}`).get(),
+            term === 1 ? Promise.resolve(null) : adminRef.doc(`term${term - 1}`).get()
           ]);
           // Protect against stale/foreign records if a Student ID was reused.
           const validData = snap => {
@@ -3486,8 +3501,8 @@
             return (!storedUid || storedUid === student.uid) ? data : null;
           };
           const adminData = validData(currentAdminSnap);
-          return { uid: student.uid, current: validData(currentSnap),
-            previous: validData(previousSnap),
+          return { uid: student.uid, current: validData(currentSnap) ? (adminData || validData(currentSnap)) : null,
+            previous: validData(previousAdminSnap) || validData(previousSnap),
             comparison: adminData?.gradeComparison || null };
         }));
         if (serial !== performanceLoadSerial) return;
@@ -3561,7 +3576,7 @@
       model.sections.find(item => item.name === performanceSelectedSection) || { rows: [], stats: G10PerformanceAnalytics.summary([]) };
     const stats = selected.stats;
     $("#perfSectionStats").innerHTML = [
-      performanceStatCard("AVERAGE RUNNING GRADE", performanceGradeText(stats.average), `${stats.graded} numeric grades`),
+      performanceStatCard("AVERAGE ACADEMIC STANDING", performanceGradeText(stats.average), `${stats.graded} numeric grades`),
       performanceStatCard("NO LACKINGS", stats.complete, "Published with known completion"),
       performanceStatCard("WITH LACKINGS", stats.missing, "Published with missing tasks"),
       performanceStatCard("NOT YET PUBLISHED", stats.notPublished, `${stats.noGrade} published without numeric grade`)
@@ -3656,7 +3671,7 @@
           return `<article class="perf-student-card">
             <button type="button" class="perf-student-card-main" data-perf-scores="${escapeHtml(r.uid)}" aria-label="View scores for ${escapeHtml(r.fullName)}">
               <span class="perf-student-card-identity"><strong>${escapeHtml(r.fullName)}</strong><small>${escapeHtml(r.studentId)} • ${escapeHtml(r.section)}</small></span>
-              <span class="perf-student-card-grade"><small>Running Grade</small>${gradeMarkup}</span>
+              <span class="perf-student-card-grade"><small>Academic Standing</small>${gradeMarkup}</span>
             </button>
             <div class="perf-student-card-meta">
               <span class="perf-movement perf-movement-${r.trend}" title="${escapeHtml(r.trendReason || trendLabel)}">${escapeHtml(trendLabel)}</span>
@@ -4058,9 +4073,9 @@
     body.innerHTML = `
       <div class="admin-term-grade-strip">
         <div class="admin-term-grade-copy">
-          <span>RUNNING GRADE</span>
+          <span>ACADEMIC STANDING</span>
           <small>${escapeHtml(adminRunningGradeNote(snapshot))}</small>
-          <small class="admin-running-grade-disclaimer">Not the final term grade. This running grade may increase or decrease before the term ends.</small>
+          <small class="admin-running-grade-disclaimer">Based on the published E-Class Record; provisional grades may change.</small>
         </div>
         <strong>${escapeHtml(adminRunningGradeValue(snapshot))}</strong>
       </div>
@@ -4446,6 +4461,7 @@
   }
 
   async function loadComplianceSetup() {
+    await loadGradeVisibility();
     previewPayload = null;
     $("#syncPreviewNote").textContent = "No preview loaded yet.";
     $("#syncPreviewTable").innerHTML = "";
@@ -4868,7 +4884,7 @@
       return `Incomplete standing • ${asOf}`;
     }
     if (snapshot?.termGrade === null || snapshot?.termGrade === undefined || snapshot?.termGrade === "") {
-      return "No running grade available yet";
+      return "No academic standing available yet";
     }
     return `${asOf}${snapshot?.gradeType === "provisional" ? " • Pending confirmation" : ""}`;
   }
@@ -4965,7 +4981,7 @@
             <th>Section</th>
             <th>Student ID</th>
             <th>Name</th>
-            <th>Running Grade</th>
+            <th>Academic Standing</th>
             <th>Requirements</th>
             <th>Missing</th>
           </tr>
@@ -4989,170 +5005,96 @@
     `;
   }
 
-  /**
-   * Student Written Works disclose only completion status and a broad
-   * color category. Raw score, HPS, exact percentage, and all other
-   * private admin fields remain in adminCompliance only.
-   *
-   * The color band is calculated from the admin's authoritative Sheet
-   * preview BEFORE the allowlisted student snapshot is written.
-   */
-  function studentFacingComplianceTask(task) {
-    const category = String(task?.category || "").toLowerCase();
-    const taskId = String(task?.taskId || "").toLowerCase();
-    const isWrittenWork = category === "ww" || /^ww\d+$/.test(taskId);
-
-    if (!isWrittenWork) return { ...task }; // PT / TA: actual scores allowed
-
-    const missing = task?.missing === true;
-    const allowedBands = ["red", "orange", "yellow", "lime", "green"];
-    const rawPercent = task?.scorePercent;
-    const hasPercent = rawPercent !== null && rawPercent !== undefined &&
-      rawPercent !== "" && Number.isFinite(Number(rawPercent));
-    const sourceBand = String(task?.percentageBand || "").toLowerCase();
-    const rawScore = task?.score;
-    const rawHps = task?.maxScore;
-    const hasRawRatio = rawScore !== null && rawScore !== undefined && rawScore !== "" &&
-      rawHps !== null && rawHps !== undefined && rawHps !== "" &&
-      Number.isFinite(Number(rawScore)) && Number.isFinite(Number(rawHps)) &&
-      Number(rawHps) > 0;
-    const colorBand = missing
-      ? "black"
-      : hasPercent
-        ? adminComplianceBandFromPercent(Number(rawPercent))
-        : hasRawRatio
-          ? adminComplianceBandFromPercent(Math.round((Number(rawScore) / Number(rawHps)) * 100))
-          : (allowedBands.includes(sourceBand) ? sourceBand : "neutral");
-
-    return {
-      schemaVersion: 5,
-      taskId: task.taskId || "",
-      displayName: task.displayName || "Written Work",
-      category: "ww",
-      categoryLabel: task.categoryLabel || "Written Work",
-      taskNumber: Number(task.taskNumber) || 0,
-      status: missing ? "Missing" : "Completed",
-      missing: missing,
-      completed: !missing,
-      percentageBand: colorBand // Broad range only; never publish WW numbers
-    };
+  function visibilityRef(){return db.collection("complianceSettings").doc("gradeVisibility");}
+  async function readGradeVisibility(){
+    const snap=await visibilityRef().get({source:"server"});
+    return G10GradeVisibility.normalize(snap.exists?snap.data():{});
   }
-
-  /**
-   * Repair gray Written Works from previously published admin-only snapshots.
-   * NEVER reads WW scores in the student app, and NEVER copies raw admin tasks
-   * into studentCompliance. This is a deliberate admin-only recovery route.
-   */
-  async function repairWrittenWorkColors() {
-    const button = $("#repairWWColorsBtn");
-    setBusy(button, true, "CHECKING WW COLORS…");
-    setStatus("#wwRepairStatus", "Checking published records for selected sections…");
-    try {
-      // Use the visible selection; repair never needs a Google Sheets link.
-      const checked = $$('[data-compliance-section-check]')
-        .filter(box => box.checked)
-        .map(box => normalizeSectionName(
-          (complianceSettingsCache?.sections || [])[Number(box.dataset.complianceSectionCheck)]?.section
-        ));
-      if (!checked.length) throw new Error("Select at least one section to repair.");
-      const selected = new Set(checked);
-      const term = Number($("#syncTerm").value || 1);
-      if (![1,2,3].includes(term)) throw new Error("Select a valid term first.");
-
-      await loadSectionDirectory(true);
-      const profiles = cachedStudentProfiles.filter(s => selected.has(normalizeSectionName(s.section)));
-      if (!profiles.length) throw new Error("No student profiles found for the checked section(s).");
-
-      const stats = {checked: 0, patched: 0, wwFixed: 0, wwAlreadyColored: 0,
-        missing: 0, unresolved: 0, missingAdmin: 0, missingStudent: 0, errors: []};
-      for (const profile of profiles) {
-        const studentId = G10DataService.normalizeStudentId(profile.studentId);
-        if (!studentId) continue;
-        stats.checked++;
-        const docPath = db.collection("studentCompliance").doc(studentId).collection("terms").doc(`term${term}`);
-        const adminPath = db.collection("adminCompliance").doc(studentId).collection("terms").doc(`term${term}`);
-        try {
-          const [studentDoc, teacherDoc] = await Promise.all([docPath.get({source:"server"}), adminPath.get({source:"server"})]);
-          if (!studentDoc.exists) { stats.missingStudent++; continue; }
-          if (!teacherDoc.exists) { stats.missingAdmin++; continue; }
-          const student = studentDoc.data() || {};
-          const teacher = teacherDoc.data() || {};
-          const published = Array.isArray(student.tasks) ? student.tasks : [];
-          const teacherTasks = Array.isArray(teacher.tasks) ? teacher.tasks : [];
-          const authoritativeWW = new Map(teacherTasks
-            .filter(t => String(t?.category || "").toLowerCase() === "ww" || /^ww\d+$/i.test(String(t?.taskId || "")))
-            .map(t => [String(t.taskId || "").toLowerCase(), t]));
-          if (!published.length || !authoritativeWW.size) { stats.unresolved++; continue; }
-
-          let changed = false;
-          let unresolvedHere = 0;
-          const newTasks = published.map(t => {
-            const id = String(t?.taskId || "").toLowerCase();
-            const isWW = String(t?.category || "").toLowerCase() === "ww" || /^ww\d+$/i.test(id);
-            if (!isWW) return t;  // Keep PT/TA records unchanged.
-            const source = authoritativeWW.get(id);
-            if (!source) {
-              unresolvedHere++;
-              const sanitized = studentFacingComplianceTask(t);
-              if (JSON.stringify(t) !== JSON.stringify(sanitized)) changed = true;
-              return sanitized;
-            }
-            const clean = studentFacingComplianceTask(source); // WW strict allowlist
-            const oldBand = String(t?.percentageBand || "").toLowerCase();
-            if (!clean.missing && clean.percentageBand === "neutral") {
-              unresolvedHere++;
-              // No score/HPS: do not invent any color.
-              const sanitized = studentFacingComplianceTask(t);
-              if (JSON.stringify(t) !== JSON.stringify(sanitized)) changed = true;
-              return sanitized;
-            }
-            if (oldBand !== clean.percentageBand) {
-              stats.wwFixed++;
-              changed = true;
-            } else {
-              stats.wwAlreadyColored++;
-            }
-            // Rebuild ALL WW fields to remove accidentally published raw data.
-            if (JSON.stringify(t) !== JSON.stringify(clean)) changed = true;
-            return clean;
-          });
-          stats.unresolved += unresolvedHere;
-          if (changed) {
-            await docPath.update({
-              tasks: newTasks,
-              complianceSchemaVersion: 7,
-              wwColorsVerifiedAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-            stats.patched++;
-          }
-        } catch (err) {
-          stats.errors.push(`${studentId}: ${String(err?.message || err)}`);
-        }
-      }
-      const parts = [
-        `Term ${term}: ${stats.checked} student records checked`,
-        `${stats.patched} updated`,
-        `${stats.wwFixed} WW color bands repaired`,
-        `${stats.wwAlreadyColored} already colored`
-      ];
-      if (stats.unresolved) parts.push(`${stats.unresolved} WW unresolved (missing score/HPS or source)`);
-      if (stats.missingAdmin) parts.push(`${stats.missingAdmin} missing admin raw snapshots`);
-      if (stats.missingStudent) parts.push(`${stats.missingStudent} missing student snapshots`);
-      if (stats.errors.length) parts.push(`${stats.errors.length} read/write errors`);
-      const guidance = (stats.unresolved || stats.missingAdmin || stats.missingStudent)
-        ? " Some records require SYNC CHECKED SECTIONS & PUBLISH from Google Sheets."
-        : " Students should open Compliance and press Refresh.";
-      setStatus("#wwRepairStatus", parts.join(" • ") + "." + guidance +
-        (stats.errors.length ? ` First error: ${stats.errors[0]}` : ""),
-        stats.errors.length === 0 && stats.unresolved === 0 && stats.missingAdmin === 0);
-    } catch (err) {
-      setStatus("#wwRepairStatus", String(err?.message || err), false);
-    } finally {
-      setBusy(button, false, "CHECK / REPAIR WW COLORS");
+  function visibilityControlsDisabled(disabled){
+    ["gradeDisplayMode","showWWScores","showPTScores","showTAScores","applyGradeVisibilityBtn"].forEach(id=>$("#"+id).disabled=disabled);
+  }
+  async function loadGradeVisibility(){
+    if(visibilityBusy)return;
+    visibilityControlsDisabled(true);
+    try{
+      gradeVisibility=await readGradeVisibility();
+      $("#gradeDisplayMode").value=gradeVisibility.gradeMode;
+      $("#showWWScores").checked=gradeVisibility.scores.ww;
+      $("#showPTScores").checked=gradeVisibility.scores.pt;
+      $("#showTAScores").checked=gradeVisibility.scores.ta;
+      visibilityControlsDisabled(false);
+      setStatus("#gradeVisibilityStatus","Saved policy loaded. Save & Apply to update already-published records.",true);
+    }catch(err){gradeVisibility=null;setStatus("#gradeVisibilityStatus","Could not load visibility settings: "+err.message,false);}
+  }
+  function studentFacingComplianceTask(task){return G10GradeVisibility.task(task,gradeVisibility||{});}
+  function savedMovement(source,term,fallback){
+    const previous=source.gradeComparison;
+    if(!previous)return fallback||null;
+    return G10GradeTrend.fromSheetRow({...source,previousTermGradeFound:previous.matchedStudentId,previousTermGrade:previous.termGrade,previousTermGradeStatus:previous.gradeStatus,previousTermGradeType:previous.gradeType},term,true);
+  }
+  // Existing student documents only; keep raw admin records untouched.
+  async function republishVisibility(policy,terms,sections,statusSelector){
+    const roster=await db.collection("students").get({source:"server"});
+    const ids=[...new Set(roster.docs.map(d=>d.data()).filter(d=>!sections||sections.has(normalizeSectionName(d.section))).map(d=>G10DataService.normalizeStudentId(d.studentId)).filter(Boolean))];
+    let updated=0,missingRaw=0,errors=[];
+    const jobs=ids.flatMap(id=>terms.map(term=>({id,term})));
+    for(let offset=0;offset<jobs.length;offset+=16){
+      await Promise.all(jobs.slice(offset,offset+16).map(async ({id,term})=>{
+        try{
+          const ref=db.collection("studentCompliance").doc(id).collection("terms").doc(`term${term}`);
+          const rawRef=db.collection("adminCompliance").doc(id).collection("terms").doc(`term${term}`);
+          const existing=await ref.get({source:"server"});
+          if(!existing.exists)return;
+          const old=existing.data(); const raw=await rawRef.get({source:"server"});
+          const rawData=raw.exists?raw.data():null;
+          if(rawData && old.studentUid && rawData.studentUid && old.studentUid!==rawData.studentUid) throw new Error("Student UID mismatch; re-sync before publishing.");
+          const source=rawData||old;
+          if(!raw.exists||!adminSnapshotHasCompleteRawScores(source))missingRaw++;
+          // Only use the admin snapshot if present. A legacy student snapshot
+          // cannot restore previously stripped scores; never invent them.
+          const clean=G10GradeVisibility.snapshot(source,policy,savedMovement(source,term,old.gradeMovement));
+          // Replace, not merge: delete any previously disclosed fields.
+          await ref.set(clean);
+          updated++;
+        }catch(err){errors.push(`${id}/term${term}: ${err.message}`);}
+      }));
+      setStatus(statusSelector,`Applying visibility… ${Math.min(offset+16,jobs.length)}/${jobs.length} checked; ${updated} updated.`);
     }
+    return {updated,missingRaw,errors};
+  }
+  function visibilityResult(stats){return `${stats.updated} student snapshot(s) updated. ${stats.missingRaw?stats.missingRaw+" incomplete admin record(s): re-sync from Google Sheets to restore missing scores. ":""}${stats.errors.length?stats.errors.length+" failed; retry Save & Apply. First error: "+stats.errors[0]:"Students can refresh Compliance to see the update."}`;}
+  function lockVisibilityWork(busy){
+    visibilityBusy=busy;visibilityControlsDisabled(busy||!gradeVisibility);
+    ["publishSyncBtn","previewComplianceBtn","repairWWColorsBtn"].forEach(id=>$("#"+id).disabled=busy);
+  }
+  async function applyGradeVisibility(){
+    if(visibilityBusy||!gradeVisibility)return;
+    const policy=G10GradeVisibility.normalize({gradeMode:$("#gradeDisplayMode").value,scores:{ww:$("#showWWScores").checked,pt:$("#showPTScores").checked,ta:$("#showTAScores").checked}});
+    lockVisibilityWork(true);
+    try{
+      await visibilityRef().set({...policy,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:admin.uid});
+      gradeVisibility=policy;
+      const stats=await republishVisibility(policy,[1,2,3],null,"#gradeVisibilityStatus");
+      setStatus("#gradeVisibilityStatus",visibilityResult(stats),!stats.errors.length&&!stats.missingRaw);
+    }catch(err){setStatus("#gradeVisibilityStatus","Apply incomplete: "+err.message+". Save & Apply again to retry.",false);}
+    finally{lockVisibilityWork(false);}
+  }
+  async function repairWrittenWorkColors(){
+    if(visibilityBusy)return;
+    lockVisibilityWork(true);
+    try{
+      const sections=new Set($$("[data-compliance-section-check]").filter(x=>x.checked).map(x=>normalizeSectionName(complianceSettingsCache?.sections?.[Number(x.dataset.complianceSectionCheck)]?.section)));
+      if(!sections.size)throw new Error("Select at least one section.");
+      gradeVisibility=await readGradeVisibility();
+      const stats=await republishVisibility(gradeVisibility,[Number($("#syncTerm").value)],sections,"#wwRepairStatus");
+      setStatus("#wwRepairStatus",visibilityResult(stats),!stats.errors.length&&!stats.missingRaw);
+    }catch(err){setStatus("#wwRepairStatus",err.message,false);}
+    finally{lockVisibilityWork(false);}
   }
 
   async function publishSync() {
+    if(visibilityBusy)return;
+    visibilityBusy=true;visibilityControlsDisabled(true);$("#repairWWColorsBtn").disabled=true;
     const button = $("#publishSyncBtn");
     setBusy(button, true, "SYNCING & PUBLISHING…");
     setStatus("#syncStatus", "Reading the latest Google Sheet data before publishing…");
@@ -5174,6 +5116,7 @@
         throw new Error("No student records are ready to publish from the checked sections.");
       }
 
+      gradeVisibility=await readGradeVisibility();
       // PRE-FLIGHT: validate every eligible WW before beginning ANY Firestore writes.
       // Prevents a partly published term with new and old WW colors mixed.
       const colorFailures = [];
@@ -5290,13 +5233,7 @@
             row, Number(payload.term), Boolean(sectionPayload.previousTermAvailable)
           );
 
-          batch.set(studentRef, {
-            ...commonSnapshot,
-            gradeMovement,
-            tasks: studentTasks,
-            source: "e-class-record",
-            complianceSchemaVersion: 7
-          }, { merge: true });
+          batch.set(studentRef, G10GradeVisibility.snapshot({...commonSnapshot,tasks:rawTasks},gradeVisibility,gradeMovement));
 
           // Admin-only previous-term baseline read from the same Google Sheet.
           // No extra student-facing score data or history is exposed.
@@ -5353,6 +5290,7 @@
     } catch (err) {
       setStatus("#syncStatus", err.message, false);
     } finally {
+      visibilityBusy=false;visibilityControlsDisabled(!gradeVisibility);$("#repairWWColorsBtn").disabled=false;
       setBusy(button, false, "SYNC CHECKED SECTIONS & PUBLISH");
     }
   }

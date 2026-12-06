@@ -64,7 +64,9 @@ window.G10_DEMO = {
   compliance: {
     term: 1,
     // Sample numbers shown ONLY in local Demo Mode (not a real student's data).
-    termGrade: 89,
+    gradeMode: "color",
+    gradeBand: "yellow",
+    complianceSchemaVersion: 8,
     gradeStatus: "available",
     gradeType: "recorded",
     gradeSource: "AW",
@@ -78,13 +80,13 @@ window.G10_DEMO = {
         percentageBand: "black" },
       { taskId: "pt1", category: "pt", categoryLabel: "Performance Task",
         displayName: "Mini PETA - Emergency Lights", status: "Completed", missing: false,
-        score: 18, maxScore: 20, scorePercent: 90, percentageBand: "lime" },
+        percentageBand: "lime" },
       { taskId: "pt2", category: "pt", categoryLabel: "Performance Task",
         displayName: "Arduino Array Activity", status: "Completed", missing: false,
-        score: 38, maxScore: 40, scorePercent: 95, percentageBand: "green" },
+        percentageBand: "green" },
       { taskId: "ta1", category: "ta", categoryLabel: "Term Assessment",
         displayName: "Midterm Examination", status: "Completed", missing: false,
-        score: 42, maxScore: 50, scorePercent: 84, percentageBand: "yellow" }
+        percentageBand: "yellow" }
     ],
     summary: { complete: 4, missing: 1, total: 5 }
   }
