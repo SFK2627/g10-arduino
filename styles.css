@@ -8578,3 +8578,123 @@ html[data-student-theme=dark] #appView .compliance-summary .compliance-summary-u
 html[data-student-theme=dark] #appView #dashboardAnnouncementHeart.hearted{color:#ff879f;background:#3c2530;border-color:#69404b;}
 html[data-student-theme=dark] #appView .compliance-summary .compliance-summary-date{color:#edf0f5;}
 html[data-student-theme=dark] #appView .announcement-post-footer .hearted{color:#ff7398;}
+
+/* v42 — Student theme contract. Explicit foreground/surface pairs prevent
+   legacy light colors and shared ink variables from leaking into dark UI.
+   Scoped to student shell and student dialogs; admin UI remains unchanged. */
+html[data-student-theme] {
+  --st-bg:#f2f4f7; --st-card:#fff; --st-sub:#f0f2f5; --st-hover:#e7ebf0;
+  --st-text:#19212c; --st-muted:#505b6a; --st-border:#ccd3dd;
+  --st-link:#1256ab; --st-primary:#ad1425; --st-primary-hover:#8d1120;
+  --st-good:#17683d; --st-good-bg:#e3f4e9;
+  --st-bad:#9a192a; --st-bad-bg:#fce7ea;
+  --st-warn:#79500a; --st-warn-bg:#fff0d4; --st-focus:#1666d5;
+  --st-nav:#fff; --st-nav-active:#e9edf3; --st-nav-text:#3f4b5b;
+  color-scheme:light;
+}
+html[data-student-theme=dark] {
+  --st-bg:#101216; --st-card:#1b1e24; --st-sub:#252a32; --st-hover:#303641;
+  --st-text:#f0f3f8; --st-muted:#b8c2d0; --st-border:#48515e;
+  --st-link:#89c2ff; --st-primary:#ac2034; --st-primary-hover:#c12a40;
+  --st-good:#a0e5b9; --st-good-bg:#19382a;
+  --st-bad:#ffb5bf; --st-bad-bg:#41232b;
+  --st-warn:#ffda91; --st-warn-bg:#3e301e; --st-focus:#8bc5ff;
+  --st-nav:#171a20; --st-nav-active:#303744; --st-nav-text:#c4cdd9;
+  color-scheme:dark;
+}
+html[data-student-theme] body {background:var(--st-bg);color:var(--st-text);}
+html[data-student-theme] #appView {--v40-line:var(--st-border);--v40-ink:var(--st-text);--v40-muted:var(--st-muted);--v40-surface:var(--st-card);background:var(--st-bg);color:var(--st-text);}
+html[data-student-theme] #appView :is(.main-area,.page) {background:var(--st-bg);color:var(--st-text);}
+html[data-student-theme] #appView :is(.sidebar,.mobile-nav) {background:var(--st-nav);color:var(--st-nav-text);border-color:var(--st-border);}
+html[data-student-theme] #appView :is(.sidebar-brand-copy strong,.brand-mcsian,.brand-ict10,.user-mini-copy strong) {color:var(--st-text);}
+html[data-student-theme] #appView :is(.sidebar-brand-copy small,.user-mini-copy small,.nav-btn,.mobile-nav-btn,.logout-btn,.mobile-logout-btn) {color:var(--st-nav-text);}
+html[data-student-theme] #appView :is(.sidebar-bottom,.logout-btn,.mobile-logout-btn) {border-color:var(--st-border);}
+html[data-student-theme] #appView :is(.logout-btn,.mobile-logout-btn,.avatar) {background:var(--st-sub);color:var(--st-text);}
+html[data-student-theme] #appView :is(.nav-btn,.mobile-nav-btn):is(.active,:hover,:focus-visible) {background:var(--st-nav-active);color:var(--st-text);}
+html[data-student-theme] #appView :is(.announcement-unread-badge,.mobile-badge) {background:#ad1425;color:#fff;}
+html[data-student-theme] #appView :is(.topbar,.info-card,.quick-card,.portal-announcement-preview,.v40-requirements,.v40-material-row,.compliance-summary,.missing-card,.compliance-row,.tc-student-card,.pm-student-review-card,.v40-review-summary>div,.empty-state,.loading-line,.v40-search,.term-select,.refresh-btn,.mini-btn,.secondary-small,.score-pill,.tc-student-placeholder) {background:var(--st-card);color:var(--st-text);border-color:var(--st-border);box-shadow:none;}
+html[data-student-theme] #appView :is(.tc-credential,.tc-student-help,.pm-feedback-note,.missing-item,.compliance-summary-item,.v40-material-icon,.announcement-mark,.color-guide-item) {background:var(--st-sub);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] #appView :is(.card-title,.compliance-task strong,.tc-credential strong,.pm-student-review-card h4,.missing-item-text strong,.v40-material-copy strong,.compliance-summary-value) {color:var(--st-text);}
+html[data-student-theme] #appView :is(.muted,.card-kicker,.v40-subtle,.v40-material-preview,.v40-material-copy small,.v40-material-end,.compliance-task small,.tc-credential small,.tc-student-privacy,.pm-review-date,.pm-review-disclaimer,.pm-muted,.pm-student-projects-head p,.tc-student-heading p,.announcement-preview-message,.missing-item-text small,.section-subtitle,.color-guide-item small) {color:var(--st-muted);}
+html[data-student-theme] #appView :is(.text-link,.eyebrow.dark,.section-kicker) {color:var(--st-link);}
+html[data-student-theme] #appView :is(.v40-switch,.v41-theme-toggle) {background:var(--st-sub);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] #appView .v40-switch button {color:var(--st-muted);}
+html[data-student-theme] #appView .v40-switch button[aria-pressed=true] {background:var(--st-card);color:var(--st-text);box-shadow:0 0 0 1px var(--st-border);}
+html[data-student-theme] #appView #page-announcements[data-social-style=facebook] [data-feed-mode=facebook] {color:var(--st-link);}
+html[data-student-theme=light] #appView .announcement-feed[data-layout=x] {--social-accent:#0966ad;}
+html[data-student-theme=dark] #appView .announcement-feed[data-layout=x] {--social-accent:#76c9ff;}
+html[data-student-theme] #appView .announcement-attachment-row {background:var(--st-sub);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] #appView .announcement-feed .announcement-attachment-btn {background:var(--st-card);color:var(--st-link);border-color:var(--st-border);}
+html[data-student-theme] #appView .announcement-attachment-btn:hover {background:var(--st-hover);}
+html[data-student-theme] #appView .heart-symbol {color:var(--st-muted);}
+html[data-student-theme] #appView :is(.hearted,.is-hearted) .heart-symbol {color:var(--st-bad);}
+html[data-student-theme] :is(#appView,#loginView,#passwordChangeModal,#studentLoginReminderModal,#v40DetailDialog,#viewerModal,#complianceLegendModal) :is(.primary-btn,.primary-small,.login-reminder-continue) {background:var(--st-primary);color:#fff;border-color:var(--st-primary);}
+html[data-student-theme] :is(#appView,#loginView,#passwordChangeModal,#studentLoginReminderModal,#v40DetailDialog,#viewerModal,#complianceLegendModal) :is(.primary-btn,.primary-small,.login-reminder-continue):hover {background:var(--st-primary-hover);}
+html[data-student-theme] #appView :is(.tc-status-ready,.pm-chip.pm-checked,.complete-message) {background:var(--st-good-bg);color:var(--st-good);border-color:var(--st-border);}
+html[data-student-theme] #appView :is(.pm-chip.pm-needs-revision,.missing-status,.empty-state.error) {background:var(--st-bad-bg);color:var(--st-bad);border-color:var(--st-border);}
+html[data-student-theme] #appView .pm-chip.pm-for-checking {background:var(--st-warn-bg);color:var(--st-warn);}
+html[data-student-theme] #appView :is(.pm-chip.pm-not-reviewed,.complete-message.neutral) {background:var(--st-sub);color:var(--st-muted);border-color:var(--st-border);}
+html[data-student-theme] #appView .tc-student-feedback {color:var(--st-good);}
+html[data-student-theme] #appView .compliance-summary #missingCount,html[data-student-theme] #appView #dashboardMissingText.has-missing {color:var(--st-bad);}
+html[data-student-theme] #appView .compliance-summary #totalTaskCount {color:var(--st-link);}
+html[data-student-theme] #appView #dashboardMissingText {color:var(--st-good);}
+/* Keep grade meanings. Dark tints and readable label chips, not white cards. */
+html[data-student-theme=dark] #appView .band-card-black {background:#242932;border-color:#596371;}
+html[data-student-theme=dark] #appView .band-card-red {background:#302127;border-color:#68414b;}
+html[data-student-theme=dark] #appView .band-card-orange {background:#32271e;border-color:#70503a;}
+html[data-student-theme=dark] #appView .band-card-yellow {background:#302d1d;border-color:#6c6136;}
+html[data-student-theme=dark] #appView .band-card-lime {background:#252e1e;border-color:#52653c;}
+html[data-student-theme=dark] #appView .band-card-green {background:#1c3028;border-color:#3f6452;}
+html[data-student-theme=dark] #appView .status-pill.band-black {background:#111318;color:#f1f3f7;border:1px solid #727c8b;}
+html[data-student-theme=dark] #appView .status-bar.band-black {background:#08090a;border:1px solid #747e8b;}
+html[data-student-theme=dark] #appView .status-pill.band-red {background:#532934;color:#ffc1cb;}
+html[data-student-theme=dark] #appView .status-pill.band-orange {background:#533821;color:#ffd3a7;}
+html[data-student-theme=dark] #appView .status-pill.band-yellow {background:#51451e;color:#ffe79d;}
+html[data-student-theme=dark] #appView .status-pill.band-lime {background:#394c23;color:#d8f6a8;}
+html[data-student-theme=dark] #appView .status-pill.band-green {background:#234e38;color:#b2f0cb;}
+html[data-student-theme=dark] #appView .status-pill.band-neutral {background:var(--st-sub);color:var(--st-text);}
+/* Student dialogs and login; file content itself stays in original colors. */
+html[data-student-theme] :is(.login-panel,.login-card,.v40-detail-dialog,.viewer-dialog,.viewer-head,.viewer-body,.login-reminder-dialog,.login-reminder-head,.login-reminder-body,.password-change-dialog,.compliance-legend-dialog) {background:var(--st-card);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] :is(.login-card,.password-change-dialog,.login-reminder-dialog,.compliance-legend-dialog,.viewer-dialog,.v40-detail-dialog) :is(h1,h2,h3,label,strong,.login-reminder-list-item strong) {color:var(--st-text);}
+html[data-student-theme] :is(.login-card,.password-change-dialog,.login-reminder-dialog,.compliance-legend-dialog,.viewer-dialog,.v40-detail-dialog) :is(.muted,.card-kicker,.login-reminder-kicker,.login-reminder-head small,.login-reminder-hero p,.login-reminder-list-item small,.login-reminder-list-head>span,.password-change-intro,.grade-legend-note,.compliance-legend-row small,.viewer-head small,.viewer-loading,.viewer-demo-message,.v40-detail-attachment small) {color:var(--st-muted);}
+html[data-student-theme] :is(.login-card,.password-change-dialog) :is(input,select,.ghost-small,.secondary-btn) {background:var(--st-sub);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] :is(.login-card,.password-change-dialog) input::placeholder {color:var(--st-muted);opacity:1;}
+html[data-student-theme] :is(.login-card,.password-change-dialog) .form-error {color:var(--st-bad);}
+html[data-student-theme] :is(.login-reminder-close,.login-reminder-music-btn,.viewer-close,.v40-detail-dialog #v40DetailClose) {background:var(--st-sub);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] :is(.login-reminder-close,.login-reminder-music-btn,.viewer-close,.v40-detail-dialog #v40DetailClose):hover {background:var(--st-hover);color:var(--st-text);}
+html[data-student-theme] :is(.login-reminder-hero,.login-reminder-missing-section,.login-reminder-list,.login-reminder-list-item,.compliance-legend-row,.password-change-note,.activity-attachments,.activity-no-attachment,.v40-detail-attachment,.viewer-demo-message) {background:var(--st-sub);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] .login-reminder-dialog.is-positive .login-reminder-hero {background:var(--st-good-bg);border-color:var(--st-border);}
+html[data-student-theme] .login-reminder-dialog.is-positive .login-reminder-hero strong {color:var(--st-good);}
+html[data-student-theme] .login-reminder-dialog.is-warning .login-reminder-hero {background:var(--st-bad-bg);border-color:var(--st-border);}
+html[data-student-theme] .login-reminder-dialog.is-warning .login-reminder-hero strong {color:var(--st-bad);}
+/* Grade cards deliberately keep a dark high-contrast surface in both themes. */
+html[data-student-theme] .student-running-grade {background:#222a37;color:#f6f8fc;border-color:#4b586c;}
+html[data-student-theme] .student-running-grade :is(.grade-card-kicker,small,.grade-card-disclaimer) {color:#dce5f2;}
+html[data-student-theme] .student-running-grade .grade-card-number.standing-color {color:var(--standing-color);}
+html[data-student-theme] .student-running-grade .standing-legend-grid strong {color:#fff;}
+html[data-student-theme] :is(#appView,.login-card,.v40-detail-dialog,.viewer-dialog,.login-reminder-dialog,.compliance-legend-dialog,.password-change-dialog) :is(button,a,input,select,summary):focus-visible {outline:2px solid var(--st-focus);outline-offset:2px;}
+/* Responsive legacy overrides: the mobile date tile used !important. */
+html[data-student-theme] #appView .compliance-summary .compliance-summary-updated {background:var(--st-sub) !important;}
+html[data-student-theme] #appView .compliance-summary .compliance-summary-date {color:var(--st-text);}
+html[data-student-theme] #appView .mobile-logout-mark {color:inherit;background:transparent;}
+html[data-student-theme=light] #appView .band-card-black {background:#f0f1f2;border-color:#d6d8dc;}
+html[data-student-theme=light] #appView .band-card-red {background:#fff2f3;border-color:#f3c8ce;}
+html[data-student-theme=light] #appView .band-card-orange {background:#fff7ef;border-color:#f4d8bb;}
+html[data-student-theme=light] #appView .band-card-yellow {background:#fffbea;border-color:#eee0a6;}
+html[data-student-theme=light] #appView .band-card-lime {background:#f4fae9;border-color:#d6e8b7;}
+html[data-student-theme=light] #appView .band-card-green {background:#eef9f2;border-color:#c8e7d3;}
+html[data-student-theme] .v40-detail-dialog .activity-file-button {background:var(--st-card);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] .v40-detail-dialog .activity-file-button:hover {background:var(--st-hover);}
+html[data-student-theme] .v40-detail-dialog :is(.activity-file-copy strong,.activity-file-open) {color:var(--st-text);}
+html[data-student-theme] .v40-detail-dialog :is(.activity-file-copy small,.activity-attachments-head small) {color:var(--st-muted);}
+html[data-student-theme] .student-login-preparing {background:var(--st-bg);color:var(--st-text);}
+html[data-student-theme] .student-login-preparing-inner p {color:var(--st-muted);}
+html[data-student-theme] .student-login-preparing-spinner {border-color:var(--st-border);border-top-color:var(--st-primary);}
+html[data-student-theme] #loginView .login-art {background:linear-gradient(145deg,#760711,#a41425);color:#fff;}
+html[data-student-theme] #loginView .login-art :is(.brand-mcsian,.brand-ict10,.brand-portal-word,.login-lead,.eyebrow) {color:#fff;}
+html[data-student-theme] #loginView .notice-demo {background:var(--st-warn-bg);color:var(--st-warn);border-color:var(--st-border);}
+html[data-student-theme] #appView :is(.legend-icon-btn,#dashboardAnnouncementHeart) {background:var(--st-sub);color:var(--st-text);border-color:var(--st-border);}
+html[data-student-theme] #appView #dashboardAnnouncementHeart.hearted {background:var(--st-bad-bg);color:var(--st-bad);border-color:var(--st-border);}
+html[data-student-theme] #appView .v40-search::placeholder {color:var(--st-muted);opacity:1;}
+html[data-student-theme] #appView .mobile-nav-btn:not(.active):not(:hover):not(:focus-visible),html[data-student-theme] #appView .nav-btn:not(.active):not(:hover):not(:focus-visible){background:var(--st-nav);color:var(--st-nav-text);}
+html[data-student-theme] #appView .mobile-nav-btn:is(.active,:hover,:focus-visible){background:var(--st-nav-active);color:var(--st-text);}
